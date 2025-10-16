@@ -60,7 +60,7 @@ function initThreeJS() {
 
         // Animation
         rotationSpeed: 0.5,
-        autoRotate: false,
+        autoRotate: true,
 
 
         // Lighting
@@ -172,6 +172,20 @@ function initThreeJS() {
                     console.log('Forced tier mode:', requestedTier);
                 } else {
                     console.warn('Invalid tier parameter format - using random');
+                }
+            }
+
+            // Check for autoRotate parameter
+            if (usp.has('autoRotate')) {
+                const autoRotateValue = usp.get('autoRotate').toLowerCase();
+                params.autoRotate = autoRotateValue === 'true' || autoRotateValue === '1';
+            }
+
+            // Check for rotationSpeed parameter
+            if (usp.has('rotationSpeed')) {
+                const speed = parseFloat(usp.get('rotationSpeed'));
+                if (!isNaN(speed)) {
+                    params.rotationSpeed = Math.max(0, Math.min(5.0, speed));
                 }
             }
         } catch (e) { /* no-op */ }
@@ -845,7 +859,8 @@ function initThreeJS() {
         const scale = Math.max(0.8, window.innerWidth / baseWidth); // Minimum 0.8x, no cap for large sizes
         const pad = 14 * scale;
         const line1 = `Tier: ${params.currentTier}`;
-        // Mint ID removed for screenshots
+        // Show mint ID only if we have a hash (real mint)
+        const line2 = seedValue ? `Mint: ${mintId}` : null;
         const line3 = `Parity • 10 Years`;
         const x = window.innerWidth - pad;
         const y = window.innerHeight - pad;
@@ -863,10 +878,12 @@ function initThreeJS() {
         stampCtx.font = `${13 * scale}px Arial`;
         stampCtx.fillStyle = 'rgba(255,255,255,0.70)';
         stampCtx.fillText(line1, x, y - (40 * scale));
-        // Mint id
-        stampCtx.font = `${12 * scale}px Arial`;
-        stampCtx.fillStyle = 'rgba(255,255,255,0.55)';
-        // Mint ID rendering removed
+        // Mint ID (only if hash was provided)
+        if (line2) {
+            stampCtx.font = `${12 * scale}px Arial`;
+            stampCtx.fillStyle = 'rgba(255,255,255,0.55)';
+            stampCtx.fillText(line2, x, y - (60 * scale));
+        }
         // Reset shadow
         stampCtx.shadowBlur = 0;
     }
