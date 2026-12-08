@@ -46,6 +46,8 @@ Those components served the live drop: check eligibility, verify an email addres
 
 Once the drop closed, viewing an NFT no longer needed an allowlist, email verification, a database or a signer. The viewer is a static build. A public catalogue records the collection at a finalized block. The Vercel edition can refresh ownership directly from the chain; the minimal Paseo build uses the saved catalogue without live ownership refresh. The page distinguishes that saved snapshot from a successful live read and uses the existing artwork to display each item.
 
+For owner names, resolve each account against the Identity pallet on Polkadot People. Read the display name, or the parent and subidentity name, and keep the account address visible. An account may have no public identity; an unavailable RPC read should not remove a name already saved in the catalogue’s identity snapshot.
+
 To build that viewer, start with the collection ID. Read Nfts.Item entries for item IDs and owners, then read the corresponding metadata and attributes. Obtain each item's saved artwork hash from those records or its IPFS metadata. Treat a missing hash as missing data; do not generate a substitute and present it as the minted artwork. Resolve IPFS URIs through a gateway when the browser needs HTTP access.
 
 Separate the collection lookup from rendering. The lookup answers which item exists, who owns it and which content it references. The renderer takes the recorded hash and displays the artwork. A hash-only preview can reproduce an appearance, but it cannot prove that an item was minted or that a particular account owns it.

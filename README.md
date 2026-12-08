@@ -24,6 +24,8 @@ Vite writes the site to `dist/`. No database, email service, IPFS upload credent
 
 `public/catalogue.json` contains public NFT records exported at a finalized block. Its provenance includes the chain genesis hash, collection ID, block hash and block number. The browser uses PAPI to refresh owners at a finalized block, checks the chain genesis hash and reports unavailable reads separately from a successful result. A saved owner is a snapshot, not a claim of current ownership.
 
+Owner names come from public identities on Polkadot People. The viewer shows a display name above its address when one is set, including parent/subidentities. `public/identities.json` records a finalized snapshot; the Vercel edition also looks up visible owners directly on People. Unavailable reads retain the saved name. Run `npm run export:identities` after exporting the catalogue to update that snapshot.
+
 To export a verified collection, provide its ID and explicitly confirm the chain:
 
 ```sh

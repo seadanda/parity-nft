@@ -1,4 +1,11 @@
 import "./style.css";
+import { mountHero } from "./hero";
+import {
+  identityKey,
+  loadIdentitySnapshot,
+  lookupIdentities,
+  type PublicIdentity,
+} from "./chain/identity";
 import { loadCatalogue, ownerMatches, type Catalogue } from "./chain/catalogue";
 import { TIERS } from "./lib/tiers";
 import { calculateTierFromHash } from "./lib/tier-calculator";
@@ -44,7 +51,11 @@ let query = "";
 let tierFilter = "";
 let refreshing = false;
 const route = () =>
-  location.hash.startsWith("#/") ? location.hash.slice(1) : location.pathname;
+  location.hash.startsWith("#/")
+    ? location.hash.slice(1)
+    : location.pathname.startsWith(assetBase.pathname)
+      ? `/${location.pathname.slice(assetBase.pathname.length)}`
+      : location.pathname;
 const decodeHash = (value: string) => {
   try {
     return decodeURIComponent(value);
@@ -65,8 +76,59 @@ const hashFromRoute = () => {
             : location.search,
       ).get("hash");
 };
+let disposeHero: (() => void) | undefined;
+let identities: Record<string, PublicIdentity | null> = {};
+const queriedIdentities = new Set<string>();
+function ownerMarkup(address: string, full = false) {
+  const name = identities[identityKey(address)]?.display;
+  return `<span class="owner-identity" data-owner="${escape(address)}">${name ? `<span class="identity-name">${escape(name)}</span>` : ""}<span class="owner-address">${escape(full ? address : short(address))}</span></span>`;
+}
+function updateIdentityLabels() {
+  document.querySelectorAll<HTMLElement>("[data-owner]").forEach((element) => {
+    const name = identities[identityKey(element.dataset.owner!)]?.display;
+    element.querySelector(".identity-name")?.remove();
+    if (name) {
+      const label = document.createElement("span");
+      label.className = "identity-name";
+      label.textContent = name;
+      element.prepend(label);
+    }
+  });
+}
+function requestVisibleIdentities() {
+  updateIdentityLabels();
+  if (archiveOnly) return;
+  const addresses = [...document.querySelectorAll<HTMLElement>("[data-owner]")]
+    .map((element) => element.dataset.owner!)
+    .filter(
+      (address) =>
+        identityKey(address) && !queriedIdentities.has(identityKey(address)),
+    );
+  addresses.forEach((address) => queriedIdentities.add(identityKey(address)));
+  if (addresses.length)
+    lookupIdentities(addresses).then((result) => {
+      for (const address of addresses) {
+        if (!(identityKey(address) in result))
+          queriedIdentities.delete(identityKey(address));
+      }
+      Object.assign(identities, result);
+      updateIdentityLabels();
+    });
+}
 function shell(content: string) {
-  app.innerHTML = `<a class="skip" href="#main">Skip to content</a><header><a class="brand" href="#/">PARITY <span>10 YEARS</span></a><nav aria-label="Main navigation"><a href="#/gallery">Collection</a><a href="#/tiers">The tiers</a><a href="#/how-it-works">How I built this</a></nav></header><main id="main">${content}</main><footer><span>Parity · 2015–2025</span><span>The drop is complete. Viewing is open.</span></footer>`;
+  disposeHero?.();
+  disposeHero = undefined;
+  const navigation =
+    '<a href="#/">Home</a><a href="#/how-it-works">How It Works</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
+  app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="10 Years of Parity Home"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
+  document.querySelector(".menu-toggle")!.addEventListener("click", (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    document.querySelector<HTMLElement>("#mobile-nav")!.hidden = !open;
+  });
+  drawStars();
+  requestVisibleIdentities();
   app.querySelectorAll<HTMLImageElement>("img[data-fallback]").forEach((img) =>
     img.addEventListener(
       "error",
@@ -81,6 +143,85 @@ function shell(content: string) {
       { once: true },
     ),
   );
+}
+function drawStars() {
+  const canvas = document.querySelector<HTMLCanvasElement>("#stars");
+  const ctx = canvas?.getContext("2d");
+  if (!canvas || !ctx) return;
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  ctx.fillStyle = "#0a0a0f";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < 100; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5 + 0.3})`;
+    ctx.beginPath();
+    ctx.arc(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height,
+      Math.random() * 1.5 + 0.5,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+}
+window.addEventListener("resize", drawStars);
+function renderHome() {
+  shell(
+    `<section class="home-hero"><div id="hero-art" aria-label="Animated glass Parity logo"></div><h1 class="gradient">10 Years of Parity</h1><p>Celebrate a decade of innovation with a generative art NFT on Polkadot.</p><div class="home-actions"><a class="button primary large" href="#/gallery">View Collection</a><a class="button secondary large" href="#/tiers">View Tiers</a></div></section><section class="home-story glass"><h2 class="gradient">How It Works</h2><p>The drop is complete. Browse the artwork, or read how I launched the collection and built this viewer.</p><a class="button primary large" href="#/how-it-works">How I built this</a></section>`,
+  );
+  const container = document.querySelector<HTMLElement>("#hero-art")!;
+  Promise.resolve(mountHero(container)).then((cleanup) => {
+    if (container.isConnected) disposeHero = cleanup;
+    else cleanup?.();
+  });
+}
+function renderArticle() {
+  const template = document.createElement("template");
+  template.innerHTML = howItWorksHtml;
+  const intro = document.createElement("div");
+  intro.className = "article-heading";
+  let section: HTMLElement = intro;
+  const article = document.createElement("article");
+  article.append(intro);
+  for (const child of [...template.content.children]) {
+    if (child.tagName === "H2") {
+      section = document.createElement("section");
+      section.className = "glass article-section";
+      article.append(section);
+    }
+    section.append(child);
+  }
+  shell(article.outerHTML);
+}
+let rarityTab = "Common";
+function renderTiers() {
+  const groups = [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Very Rare",
+    "Ultra Rare",
+    "Legendary",
+  ];
+  shell(
+    `<section class="intro"><h1 class="gradient">Rarity Tiers</h1><p>12 unique tiers with varying rarity. Each tier features distinct glass and glow colors determined by your mint hash.</p></section><div class="rarity-tabs">${groups.map((group) => `<button data-rarity="${group}" class="${group === rarityTab ? "active" : ""}">${group} <small>(${TIERS.filter((t) => t.rarity === group).length})</small></button>`).join("")}</div><div class="grid tier-grid">${TIERS.filter(
+      (t) => t.rarity === rarityTab,
+    )
+      .map(
+        (tier) =>
+          `<div class="card tier-card glass"><div class="art"><img src="${tierImage(tier.name)}" alt="${tier.name} tier preview"></div><div class="card-info"><div class="tier-title"><h2 style="color:${tier.glowColor}">${tier.name}</h2><span>${tier.rarity}</span></div><div class="drop-rate"><span>Drop Rate</span><strong>${((tier.weight / TIERS.reduce((sum, t) => sum + t.weight, 0)) * 100).toFixed(1)}%</strong></div></div></div>`,
+      )
+      .join("")}</div>`,
+  );
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-rarity]")
+    .forEach((button) =>
+      button.addEventListener("click", () => {
+        rarityTab = button.dataset.rarity!;
+        renderTiers();
+      }),
+    );
 }
 function provenance() {
   return catalogue
@@ -103,11 +244,11 @@ function renderGallery() {
   const pages = Math.max(1, Math.ceil(items.length / 12));
   page = Math.min(page, pages);
   shell(
-    `<section class="intro"><p class="eyebrow">NFTs on Polkadot Hub</p><h1>Ten years of Parity.</h1><p>The drop is complete. Browse the artwork, or <a href="#/how-it-works">read how I launched the collection and built this viewer</a>.</p></section><section aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '<span class="status">Archive edition · saved catalogue</span>' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div><p class="status" role="status">${escape(ownerStatus || (catalogue ? "Owners shown from the saved catalogue. Images are tier previews; open a piece for its animation." : catalogueError || "Loading the collection…"))}</p>${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid">${items
+    `<section class="intro gallery-heading"><h1><span>Minted NFTs</span></h1><p>Gallery of all minted 10 Years of Parity NFTs</p></section><section aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '<span class="status">Archive edition · saved catalogue</span>' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div><p class="status" role="status">${escape(ownerStatus || (catalogue ? "Owners shown from the saved catalogue. Images are tier previews; open a piece for its animation." : catalogueError || "Loading the collection…"))}</p>${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid gallery-grid">${items
       .slice((page - 1) * 12, page * 12)
       .map(
         (item) =>
-          `<a class="card" href="${viewHref(item.hash)}"><div class="art"><img loading="lazy" src="${tierImage(item.tier)}" data-fallback="${tierImage(item.tier)}" alt="${escape(item.tier)} tier preview"></div><div class="card-info"><span class="eyebrow">${escape(item.rarity)}</span><h2>${escape(item.tier)} <span>#${item.id}</span></h2><p>${escape(short(liveOwners ? (liveOwners[item.id] ?? "No current owner") : item.owner))}</p></div></a>`,
+          `<div class="card gallery-card"><a class="art" href="${viewHref(item.hash)}"><img loading="lazy" src="${tierImage(item.tier)}" data-fallback="${tierImage(item.tier)}" alt="${escape(item.tier)} tier preview"></a><div class="card-info"><p class="eyebrow">NFT #${item.id}</p><h2>${escape(item.tier)}</h2><p>${escape(item.rarity)}</p><div class="owner"><span>Owner</span><p>${ownerMarkup(liveOwners ? (liveOwners[item.id] ?? "No current owner") : item.owner)}</p></div><div class="card-actions"><a href="${viewHref(item.hash)}">View Fullsize</a><a href="https://assethub-polkadot.subscan.io/nft_item/${catalogue!.collectionId}-${item.id}" target="_blank" rel="noopener noreferrer">Subscan</a></div></div></div>`,
       )
       .join(
         "",
@@ -167,7 +308,7 @@ function renderView(hash: string) {
       hash.toLowerCase().replace(/^0x/, ""),
   );
   const tier = item?.tier ?? calculateTierFromHash(hash).name;
-  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1><p class="status">${item ? "Listed in the saved collection catalogue." : catalogue ? "This hash is not in the catalogue. This preview is not proof of a minted item." : catalogueError ? "The catalogue is unavailable. This preview is not proof of a minted item." : "Checking the catalogue. This preview is not proof of a minted item."}</p></div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}" allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. If animation is unavailable, use the static preview below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">Published metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Original animation ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Owner in saved catalogue</dt><dd>${escape(item.owner)}</dd>` : ""}</dl>${provenance()}</div>`;
+  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1><p class="status">${item ? "Listed in the saved collection catalogue." : catalogue ? "This hash is not in the catalogue. This preview is not proof of a minted item." : catalogueError ? "The catalogue is unavailable. This preview is not proof of a minted item." : "Checking the catalogue. This preview is not proof of a minted item."}</p></div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}" allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. If animation is unavailable, use the static preview below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">Published metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Original animation ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Owner in saved catalogue</dt><dd>${ownerMarkup(item.owner, true)}</dd>` : ""}</dl>${provenance()}</div>`;
   const activeFrame =
     document.querySelector<HTMLIFrameElement>(".viewer iframe");
   if (
@@ -184,6 +325,7 @@ function renderView(hash: string) {
   } else {
     shell(content);
   }
+  requestVisibleIdentities();
   document.querySelector("#copy")?.addEventListener("click", async (e) => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -208,13 +350,15 @@ function render() {
     return;
   }
   if (path.endsWith("/how-it-works")) {
-    shell(`<article>${howItWorksHtml}</article>`);
+    renderArticle();
     return;
   }
   if (path.endsWith("/tiers")) {
-    shell(
-      `<section class="intro"><p class="eyebrow">Twelve variations</p><h1>The tiers</h1><p>Each artwork hash determines its material and colour.</p></section><div class="grid">${TIERS.map((tier) => `<div class="card"><div class="art"><img loading="lazy" src="${tierImage(tier.name)}" alt="${tier.name} tier preview"></div><div class="card-info"><p class="eyebrow">${tier.rarity}</p><h2>${tier.name}</h2></div></div>`).join("")}</div>`,
-    );
+    renderTiers();
+    return;
+  }
+  if (path === "" || path === "/index.html") {
+    renderHome();
     return;
   }
   renderGallery();
@@ -224,9 +368,16 @@ render();
 loadCatalogue(new URL("catalogue.json", assetBase).href)
   .then((value) => {
     catalogue = value;
-    render();
+    if (!document.querySelector("#hero-art")) render();
   })
   .catch(() => {
     catalogueError = "The catalogue is unavailable. Please try again later.";
-    render();
+    if (!document.querySelector("#hero-art")) render();
   });
+
+loadIdentitySnapshot(new URL("identities.json", assetBase).href)
+  .then((snapshot) => {
+    identities = { ...snapshot.identities, ...identities };
+    updateIdentityLabels();
+  })
+  .catch(() => {});

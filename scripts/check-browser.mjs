@@ -37,7 +37,18 @@ try {
     await route.continue();
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/viewer.html?*", async (route) => {
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /Content Security Policy/i.test(message.text())
+    )
+      errors.push(message.text().slice(0, 300));
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") {
+      await route.fallback();
+      return;
+    }
     const response = await route.fetch();
     await route.fulfill({
       response,
@@ -98,7 +109,7 @@ try {
   assert.match(await page.locator("h1").textContent(), /Invalid artwork hash/);
   await page.goto(`http://127.0.0.1:4179/view?hash=${hash}`);
   await page.locator("iframe").waitFor();
-  await page.locator("nav").getByText("Collection").click();
+  await page.locator(".desktop-nav").getByText("Gallery").click();
   await page.locator(".card").first().waitFor();
   assert.equal(
     await page.locator("iframe").count(),
@@ -113,6 +124,7 @@ try {
     0,
     "Gallery must not start WebGL viewers",
   );
+  await page.locator(".identity-name").first().waitFor();
   await page.screenshot({
     path: "/tmp/parity-gallery-desktop.png",
     fullPage: true,
@@ -123,7 +135,35 @@ try {
     fullPage: true,
   });
   await page.goto("http://127.0.0.1:4179/tiers");
-  assert.equal(await page.locator(".card").count(), 12);
+  assert.equal(await page.locator(".card").count(), 2);
+  await page.getByRole("button", { name: "Legendary (3)" }).click();
+  assert.equal(await page.locator(".card").count(), 3);
+  await page.goto("http://127.0.0.1:4179/");
+  await page.locator("#hero-art iframe").waitFor();
+  await page
+    .frameLocator("#hero-art iframe")
+    .locator('body[data-ready="true"]')
+    .waitFor();
+  assert.equal(await page.locator("h1").textContent(), "10 Years of Parity");
+  await page.screenshot({
+    path: "/tmp/parity-home-mobile.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Toggle mobile menu" }).click();
+  await page.locator("#mobile-nav").getByText("Gallery").click();
+  await page.locator(".card").first().waitFor();
+  assert.equal(await page.locator("#hero-art").count(), 0);
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("http://127.0.0.1:4179/");
+  await page.locator("#hero-art iframe").waitFor();
+  await page
+    .frameLocator("#hero-art iframe")
+    .locator('body[data-ready="true"]')
+    .waitFor();
+  await page.screenshot({
+    path: "/tmp/parity-home-desktop.png",
+    fullPage: true,
+  });
   await page.goto("http://127.0.0.1:4179/mint");
   assert.match(await page.locator("h1").textContent(), /Minting has closed/);
   assert.deepEqual(errors, []);

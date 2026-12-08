@@ -11,7 +11,8 @@
     "export:catalogue": "tsx scripts/export-catalogue.ts",
     "test:run": "vitest run",
     "build:paseo": "tsc --noEmit && VITE_ARCHIVE_ONLY=true vite build --base=./ --outDir dist-paseo && node scripts/package-paseo.mjs",
-    "test:browser": "node scripts/check-browser.mjs"
+    "test:browser": "node scripts/check-browser.mjs",
+    "export:identities": "tsx scripts/export-identities.ts"
   },
   "dependencies": {
     "@polkadot-api/descriptors": "file:.papi/descriptors",

@@ -1,0 +1,101 @@
+{
+  "chainGenesis": "0x67fa177a097bfa18f77ea95ab56e9bcdfeb0e5b8a40e46298bb93e16b6fc5008",
+  "blockHash": "0x6e0a1216b2987976ae54af02c9a8bfa2e43b4b8d3ecbddf7c5e0c6ed15a612fe",
+  "blockNumber": 13297763,
+  "generatedAt": "2026-12-08T14:31:48.024Z",
+  "identities": {
+    "0x8638bcb5e5ae5e04954d7fa2d29ccedf7f323482573198732af0b3fe32f8da03": {
+      "address": "142zGifFwRrDbFLJD7LvbyoHQAqDaXeHjkxJbUVwmDYBD7Gf",
+      "display": "seadanda"
+    },
+    "0x1cdf744208a20b605058d44d30fcac9ce349fe36882d52ff78938fde564f283e": {
+      "address": "1erinozp829iWKdSTeik8TWjtnU4DCX4WntDwdiwN5mMjWH",
+      "display": "erin"
+    },
+    "0x98a53ecfdfed160f11f89ef674b05311de07888af414d03fc14ceacf6edc1a07": {
+      "address": "14T9NGF7LdCY7SK2j6oNXmB9NqfKYyrxBChUvYRjtFdvZBMo",
+      "display": "miszka"
+    },
+    "0x6a7d56a801015edae2ebdeafb80bd4191554965942141024a2014ea2a11c8477": {
+      "address": "13QdJvnJgfoitjrxESwrCWTaLMN8KvXxufDUucXM6EWGuxqh",
+      "display": "Andrei"
+    },
+    "0x0c65d7c1489d18dedea3b4acf5443bd0f088e6062d20f15e774ee860e39e3d2a": {
+      "address": "1HFq3DbX4tqanTLAx2CAToWnHXg6LRLMzSD4JzYCzCQpw5E",
+      "display": "bkontur"
+    },
+    "0xb40f4abb8698fdab096b0dcbe258ca86e64cd7cdd21633393b54fd74f22b1818": {
+      "address": "1556APd4jcMDRod9SUxfTwGLasqFy3y3QFMGokkBwTdk2tev",
+      "display": "Karol Kokoszka"
+    },
+    "0x6eac55a858bcf704d859e19875034f22d5d857d77609f5fd8601c5e20ba81157": null,
+    "0xf48411019d807738ab8ac2f8635c352ba4c2f222b44ab413946e4d84d50f0c3e": null,
+    "0xc6c50586c6fe68c2d253bd05decd6674ac8d8849f29540cdf4c603c9c715295d": {
+      "address": "15Vd1WdavwMs4n1Zi8BDkFG262iS6Ut5YN57Ew7HJXNfUnzz",
+      "display": "Roger J. Bos, CFA"
+    },
+    "0x3283cc9f4408df3ccaef653fc163e56509619c1e0e46bb4e677d227fa50bef7f": {
+      "address": "129EYiTbv2J4LkYqRNssUfMuxNLYN8TW2LgfG1Gqyj8wCcs7",
+      "display": "Cisco"
+    },
+    "0x52659f398c17705033d14b42950667700d2e50dcbf1cad45881fba6934fe1361": {
+      "address": "12s37eSMQPEN5cuVyBxk2UypUHntwumqBHy7sJkoKpZ1v3HV",
+      "display": "Birdo 🐥"
+    },
+    "0x2cb783d5c0ddcccd2608c83d43ee6fc19320408c24764c2f8ac164b27beaee37": {
+      "address": "121dd6J26VUnBZ8BqLGjANWkEAXSb9mWq1SB7LsS9QNTGFvz",
+      "display": "kata"
+    },
+    "0x989a9842afbbb4854f97cb10a4718fb00f26785b28cc5d6861a5cc3cb92b6008": null,
+    "0x8aa75f777c788d4797cd281543a7506263470d5aaad5a40e70d434674b5ec169": null,
+    "0x2cba4d58673e51a9b1ce6ddec4f7e120b804491bf49209786a7e738320780522": null,
+    "0x6c9e3102dd2c24274667d416e07570ebce6f20ab80ee3fc9917bf4a7568b8fd2": {
+      "address": "13TRAXTALwNp5vApqwiE74fg8G8ypMyaF9TxRfs4RwrCwxUE",
+      "display": "OLIVER ⚡/ggwpez",
+      "parent": {
+        "address": "16a357f5Sxab3V2ne4emGQvqJaCLeYpTMx3TCjnQhmJQ71DX",
+        "display": "OLIVER ⚡"
+      }
+    },
+    "0x569c536e9cc0498ad2e82b23917f5ce9caad4c37014f81de3aa0827cf7f88472": {
+      "address": "12xZZHLCqqsjMbfg32UfkySMLtLp2ViogDjZpU7jE7LG63fZ",
+      "display": "dhiraj"
+    },
+    "0x7628a5be63c4d3c8dbb96c2904b1a9682e02831a1af836c7efc808020b92fa63": {
+      "address": "13fvj4bNfrTo8oW6U8525soRp6vhjAFLum6XBdtqq9yP22E7",
+      "display": "bkchr"
+    },
+    "0xc2a2ab8a416749c140c5ec1c82683c35c3b50a0a7250de7c6a6012c9b867a5e5": {
+      "address": "15QCcYFr1ohdkqpPTPtsgL6dDi9yQacFKdz2qtpGkfgsiQ2d",
+      "display": "Tiago"
+    },
+    "0xc66c5d1df134f93c63a5aa10959fee0425c220b71152a3d50460c4f848e70b24": null,
+    "0x2aa3a1f0941a18e977cc4b55129cad7c841e4372352cfb717ff60b3f8c20760d": null,
+    "0x98c6b088a38a9704a4f84b0fd537baaff11eda57aef71705429ce66b78a8616e": null,
+    "0x54755d33d2a4f051d7548d1bce52887e3e0f86c9b17ecc4a760e4fc4e81cfa59": null,
+    "0xa4cb8db1c3fad66cc17633bca6cc310cb9b79ade918e98636256e3bbf2476433": null,
+    "0x78a302c5370300ab2bd8a65469a5061220cd07b3b3a17e5e3233d283e2ad46f0": {
+      "address": "13jBAtYJar4xujPaEx41FxjSt9PqU7LqJRbySJiVdMtuWN42",
+      "display": "rockbmb"
+    },
+    "0x6c1c40574832dee06228c10e43537fe6b3bc4cc78cdb7d34d1586d8904d8fa7b": {
+      "address": "13SkZi7knHeJT3tq5EKsEsf9hWCtKsJSokKnqA4itT51yv1x",
+      "display": "Gio"
+    },
+    "0x3233bc0f629a2b2436e4517d18919f01acaa4d7a958d3dbe83e238dc309eb47e": {
+      "address": "128pmEUBSGjGeXZXNaAmomAJgVn77L74YT7Zdjd3fP63HWNP",
+      "display": "George"
+    },
+    "0x5e71bc8d34c9270330e524544df34af4113a66bf1a300cfd6e67e6bc522cdd1a": {
+      "address": "138qHhjBFVCgxtcmvFBWQAjVkiH62Kru9RbC4cYnVeJrcdqT",
+      "display": "Matej"
+    },
+    "0x0a9ba0ded34affd339ab20b4eb565fd67b78ea78e8b73a1777b355eafe3b1153": null,
+    "0x44c8c3390fa70cee857371aa2ceee6e446b0e0e896c0eb371f1361bf89a82224": null,
+    "0xee6716391a78d859315bf6671a26b5dd6c22684f434285350a4b7c36ccffe60d": null,
+    "0xee3bc3650a166fca690d1fa1b2fe6a631a2d75d7cb44d2bcaeb3b07d3ff4e002": null,
+    "0xd494b95dc3405ed4006820ba1f3507a1fa98010217257eba190e897a775a972e": null,
+    "0xbad275cc0fc0987820a2122a93b1e53bf0d4b93873c3831088098ccd40ccf817": null,
+    "0xc8496223085497cb37760a260e77ce95cadb44fb9eb6b3caf78ad5ebde40581a": null
+  }
+}

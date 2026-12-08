@@ -1,6 +1,6 @@
 # Publish the archive on paseo.li
 
-This package preserves the original renderer and the verified public catalogue. It omits live ownership refresh, so viewing does not depend on a Polkadot RPC connection. Owners are labelled as a snapshot. The archive has no wallet, signing or host-login flow.
+This package preserves the original renderer and the verified public catalogue. It omits live ownership refresh, so viewing does not depend on a Polkadot RPC connection. Owners are labelled as a snapshot, with public names from a saved Polkadot People identity snapshot. The archive has no wallet, signing or host-login flow.
 
 ## Prepare and review
 

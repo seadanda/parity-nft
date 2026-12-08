@@ -7,7 +7,7 @@
     {
       "src": "/.*",
       "headers": {
-        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://polkadot-asset-hub-rpc.polkadot.io wss://sys.ibp.network/asset-hub-polkadot; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://polkadot-asset-hub-rpc.polkadot.io wss://sys.ibp.network/asset-hub-polkadot wss://polkadot-people-rpc.polkadot.io wss://sys.ibp.network/people-polkadot; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()"

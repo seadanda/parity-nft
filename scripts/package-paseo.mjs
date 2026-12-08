@@ -24,7 +24,8 @@ for (const file of renderer) {
   if (!built.equals(original)) throw new Error(`Artwork bytes changed: ${file}`);
 }
 const tiers = (await readdir(path.join(source, 'tier-images'))).filter(name => name.endsWith('.png'));
-const files = ['index.html', 'catalogue.json', 'parity-10-years-logo.png', ...renderer, ...assetNames.map(name => `assets/${name}`), ...tiers.map(name => `tier-images/${name}`)].sort();
+const heroFiles = ['hero-viewer.html', 'hero-scene.js', 'royal_esplanade_2k.hdr', 'logo3d-joined_uv.glb', 'hero-lib/build/three.module.js', 'hero-lib/build/three.core.js', 'hero-lib/examples/jsm/loaders/GLTFLoader.js', 'hero-lib/examples/jsm/loaders/HDRLoader.js', 'hero-lib/examples/jsm/utils/BufferGeometryUtils.js', 'hero-lib/LICENSE'];
+const files = [...heroFiles, 'index.html', 'catalogue.json', 'identities.json', 'parity-10-years-logo.png', ...renderer, ...assetNames.map(name => `assets/${name}`), ...tiers.map(name => `tier-images/${name}`)].sort();
 await rm(destination, { recursive: true, force: true });
 await mkdir(app, { recursive: true });
 const inventory = [];
