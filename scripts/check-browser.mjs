@@ -194,11 +194,54 @@ try {
     path: "/tmp/parity-home-desktop.png",
     fullPage: true,
   });
+  const guideSource = await readFile("src/content/how-it-works.ts", "utf8");
+  const sectionCount = (guideSource.match(/<h2>/g) ?? []).length;
+  for (const path of ["/how-it-works", "/#/how-it-works"]) {
+    const catalogueResponse = page.waitForResponse("**/catalogue.json");
+    await page.goto(`http://127.0.0.1:4179${path}`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator("#hero-art iframe").waitFor();
+    assert.equal(await page.locator("h1").count(), 1);
+    assert.equal(await page.locator("h1").textContent(), "10 Years of Parity");
+    assert.equal(await page.locator(".overview-intro > p").count(), 2);
+    assert.equal(await page.locator(".home-guide").count(), 1);
+    assert.equal(await page.locator(".article-section > h2").count(), sectionCount);
+    assert.equal(
+      await page.getByText("I made this collection for Parity’s tenth anniversary:", { exact: false }).count(),
+      1,
+    );
+    await page.waitForFunction(() =>
+      Math.abs(document.querySelector("#how-it-works").getBoundingClientRect().top - 64) < 2,
+    );
+    const homeFrame = await page.locator("#hero-art iframe").elementHandle();
+    const guideScroll = await page.evaluate(() => scrollY);
+    await catalogueResponse;
+    await page.waitForTimeout(100);
+    assert(await homeFrame.evaluate((element) => element.isConnected));
+    assert.equal(await page.evaluate(() => scrollY), guideScroll,
+      "Catalogue loading must preserve the guide scroll position");
+    await page.locator(".desktop-nav").getByText("Home", { exact: true }).click();
+    await page.waitForFunction(() => scrollY === 0);
+    assert(await homeFrame.evaluate((element) => element.isConnected),
+      "Returning home must preserve the hero renderer");
+    await page.locator(".home-actions").getByText("How I built this", { exact: true }).click();
+    await page.waitForFunction(() =>
+      Math.abs(document.querySelector("#how-it-works").getBoundingClientRect().top - 64) < 2,
+    );
+    assert(await homeFrame.evaluate((element) => element.isConnected),
+      "Opening the guide must preserve the hero renderer");
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator(".home-actions").getByText("How I built this", { exact: true }).click();
+    await page.waitForFunction(() =>
+      Math.abs(document.querySelector("#how-it-works").getBoundingClientRect().top - 64) < 2,
+    );
+  }
   await page.goto("http://127.0.0.1:4179/mint");
   assert.match(await page.locator("h1").textContent(), /Minting has closed/);
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed: legacy links, hash prefix, malformed path, renderer with CSP, static gallery, tiers and closed mint.",
+    "Browser checks passed: legacy links, hash prefix, malformed path, renderer with CSP, static gallery, homepage guide routes and renderer preservation, tiers and closed mint.",
   );
 } finally {
   await browser?.close();

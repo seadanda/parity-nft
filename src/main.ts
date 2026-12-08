@@ -126,13 +126,20 @@ function shell(content: string) {
   disposeHero?.();
   disposeHero = undefined;
   const navigation =
-    '<a href="#/">Home</a><a href="#/how-it-works">How It Works</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
+    '<a href="#/">Home</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
   app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="10 Years of Parity Home"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
   document.querySelector(".menu-toggle")!.addEventListener("click", (event) => {
     const button = event.currentTarget as HTMLButtonElement;
     const open = button.getAttribute("aria-expanded") !== "true";
     button.setAttribute("aria-expanded", String(open));
     document.querySelector<HTMLElement>("#mobile-nav")!.hidden = !open;
+  });
+  app.querySelectorAll<HTMLAnchorElement>('a[href="#/"], a[href="#/how-it-works"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      document.querySelector<HTMLElement>("#mobile-nav")!.hidden = true;
+      document.querySelector(".menu-toggle")!.setAttribute("aria-expanded", "false");
+      if (location.hash === link.hash) render();
+    });
   });
   drawStars();
   requestVisibleIdentities();
@@ -157,10 +164,12 @@ function drawStars() {
   if (!canvas || !ctx) return;
   canvas.width = innerWidth;
   canvas.height = innerHeight;
-  ctx.fillStyle = "#0a0a0f";
+  const palette = getComputedStyle(document.documentElement);
+  ctx.fillStyle = palette.getPropertyValue("--background").trim() || "#000";
+  const starColour = palette.getPropertyValue("--star-colour").trim() || "255,255,255";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < 100; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5 + 0.3})`;
+    ctx.fillStyle = `rgba(${starColour},${Math.random() * 0.5 + 0.3})`;
     ctx.beginPath();
     ctx.arc(
       Math.random() * canvas.width,
@@ -173,33 +182,40 @@ function drawStars() {
   }
 }
 window.addEventListener("resize", drawStars);
-function renderHome() {
-  shell(
-    `<section class="home-hero"><div id="hero-art" aria-label="Animated glass Parity logo"></div><h1 class="gradient">10 Years of Parity</h1><p>A collection of glass Parity logos minted on Polkadot Hub for Parity’s tenth anniversary.</p><div class="home-actions"><a class="button primary large" href="#/gallery">View Collection</a><a class="button secondary large" href="#/tiers">View Tiers</a></div></section><section class="home-story glass"><h2 class="gradient">How It Works</h2><p>Minting has closed. Read how I launched the collection on Polkadot Hub and built the viewer.</p><a class="button primary large" href="#/how-it-works">How I built this</a></section>`,
-  );
-  const container = document.querySelector<HTMLElement>("#hero-art")!;
-  Promise.resolve(mountHero(container)).then((cleanup) => {
-    if (container.isConnected) disposeHero = cleanup;
-    else cleanup?.();
-  });
-}
-function renderArticle() {
-  const template = document.createElement("template");
-  template.innerHTML = howItWorksHtml;
-  const intro = document.createElement("div");
-  intro.className = "article-heading";
-  let section: HTMLElement = intro;
-  const article = document.createElement("article");
-  article.append(intro);
-  for (const child of [...template.content.children]) {
-    if (child.tagName === "H2") {
-      section = document.createElement("section");
-      section.className = "glass article-section";
-      article.append(section);
+function renderHome(showGuide = false) {
+  if (!document.querySelector(".home-overview")) {
+    const template = document.createElement("template");
+    template.innerHTML = howItWorksHtml;
+    const intro = document.createElement("div");
+    intro.className = "overview-intro";
+    const article = document.createElement("article");
+    article.className = "home-guide";
+    article.id = "how-it-works";
+    article.innerHTML = '<div class="guide-heading"><h2>How I built this</h2></div>';
+    let section: HTMLElement | undefined;
+    for (const child of [...template.content.children]) {
+      if (child.tagName === "H1") continue;
+      if (child.tagName === "H2") {
+        section = document.createElement("section");
+        section.className = "glass article-section";
+        article.append(section);
+      }
+      (section ?? intro).append(child);
     }
-    section.append(child);
+    shell(
+      `<section class="home-overview"><div class="overview-copy"><p class="eyebrow">An NFT collection on Polkadot Hub</p><h1 class="gradient">10 Years of Parity</h1>${intro.outerHTML}<div class="home-actions"><a class="button primary large" href="#/gallery">View collection</a><a href="#/how-it-works">How I built this</a></div></div><div class="overview-art"><div id="hero-art" aria-label="Animated glass Parity logo"></div></div></section>${article.outerHTML}`,
+    );
+    const container = document.querySelector<HTMLElement>("#hero-art")!;
+    Promise.resolve(mountHero(container)).then((cleanup) => {
+      if (container.isConnected) disposeHero = cleanup;
+      else cleanup?.();
+    });
   }
-  shell(article.outerHTML);
+  const guide = document.querySelector<HTMLElement>("#how-it-works")!;
+  window.scrollTo({
+    top: showGuide ? guide.getBoundingClientRect().top + window.scrollY - 64 : 0,
+    behavior: "instant",
+  });
 }
 let rarityTab = "Common";
 function renderTiers() {
@@ -217,7 +233,7 @@ function renderTiers() {
     )
       .map(
         (tier) =>
-          `<div class="card tier-card glass"><div class="art"><img src="${tierImage(tier.name)}" alt="${tier.name} tier preview"></div><div class="card-info"><div class="tier-title"><h2 style="color:${tier.glowColor}">${tier.name}</h2><span>${tier.rarity}</span></div><div class="drop-rate"><span>Chance at mint</span><strong>${((tier.weight / TIERS.reduce((sum, t) => sum + t.weight, 0)) * 100).toFixed(1)}%</strong></div></div></div>`,
+          `<div class="card tier-card glass"><div class="art"><img src="${tierImage(tier.name)}" alt="${tier.name} tier preview"></div><div class="card-info"><div class="tier-title"><h2>${tier.name}</h2><span>${tier.rarity}</span></div><div class="drop-rate"><span>Chance at mint</span><strong>${((tier.weight / TIERS.reduce((sum, t) => sum + t.weight, 0)) * 100).toFixed(1)}%</strong></div></div></div>`,
       )
       .join("")}</div>`,
   );
@@ -357,7 +373,7 @@ function render() {
     return;
   }
   if (path.endsWith("/how-it-works")) {
-    renderArticle();
+    renderHome(true);
     return;
   }
   if (path.endsWith("/tiers")) {
@@ -370,7 +386,9 @@ function render() {
   }
   renderGallery();
 }
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#/")) render();
+});
 render();
 loadCatalogue(new URL("catalogue.json", assetBase).href)
   .then((value) => {

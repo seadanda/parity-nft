@@ -20,6 +20,8 @@ npm run preview
 
 Vite writes the site to `dist/`. No database, email service, IPFS upload credential or signing key is required to serve it.
 
+The interface uses a black starfield, translucent panels and Polkadot pink with lavender and champagne accents drawn from Obelisk Ultra. Geist Sans follows the [Polkadot brand guide](https://polkadot.com/brand/) and is served locally with its font licence. The original NFT artwork is unchanged.
+
 ## Public data and chain reads
 
 `public/catalogue.json` contains NFT records exported at a finalized block, identified by the chain genesis hash, collection ID, block hash and block number. The Vercel edition can use PAPI to refresh owners from the chain. The Paseo archive shows the saved records. The interface identifies the snapshot or live block that supplied the owner details.
