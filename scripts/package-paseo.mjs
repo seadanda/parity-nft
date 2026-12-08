@@ -43,7 +43,7 @@ const appManifest = { $v: 1, appVersion: [1, 0, 0], kind: 'app' };
 await writeFile(path.join(destination, 'root-manifest.example.json'), `${JSON.stringify(rootExample, null, 2)}\n`);
 await writeFile(path.join(destination, 'app-manifest.json'), `${JSON.stringify(appManifest, null, 2)}\n`);
 await writeFile(path.join(destination, 'polkadot-app-deploy.config.ts'), `export default {
-  domain: 'parity-10-years.paseo',
+  domain: 'tenyearsofparity.paseo',
   displayName: '10 Years of Parity',
   description: ${JSON.stringify(description)},
   icon: { path: './app/parity-10-years-logo.png', format: 'png' },
