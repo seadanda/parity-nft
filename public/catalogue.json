@@ -1,0 +1,389 @@
+{
+  "chainGenesis": "0x68d56f15f85d3136970ec16946040bc1752654e906147f7e43e9d539d7c3de2f",
+  "collectionId": 674,
+  "blockHash": "0x77a3915ecdf5eb344b0e91542330769b8b0e90c53ac6d06a55f2eaf8b15f670e",
+  "blockNumber": 24139451,
+  "generatedAt": "2026-12-08T13:03:30.752Z",
+  "items": [
+    {
+      "id": 0,
+      "hash": "0x06ad536594fcbf018b650b5e22dd23dda38f5e42cee4d0e0b9207c4f32f71bcd",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "142zGifFwRrDbFLJD7LvbyoHQAqDaXeHjkxJbUVwmDYBD7Gf",
+      "metadataUri": "ipfs://bafkreigbvsvgfz3hlwsu4makuhk3wsa7tbjupaddbzpc4aurmdeqw45ewm",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x06ad536594fcbf018b650b5e22dd23dda38f5e42cee4d0e0b9207c4f32f71bcd"
+    },
+    {
+      "id": 1,
+      "hash": "0xb0db9dae1828c26ee96362f9e494425462c0f858575e988796a3b7eae1060bbe",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "14T9NGF7LdCY7SK2j6oNXmB9NqfKYyrxBChUvYRjtFdvZBMo",
+      "metadataUri": "ipfs://bafkreibxsm3gvxwescegs7qgi6qbvxzql7t4h5jhx42vfe44cs5zyaxhaa",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xb0db9dae1828c26ee96362f9e494425462c0f858575e988796a3b7eae1060bbe"
+    },
+    {
+      "id": 2,
+      "hash": "0x269fb54ce64f22dd28eb15b4338bd365cc5fb7b2fa487954ba0aee0cc360650e",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "16Xbv7j7w945yhZmGg8LwcpvYxTcrJrv3phHKhHoPtE397Dh",
+      "metadataUri": "ipfs://bafkreiaaqaigyvqu6y5o44iychbabynkurg46ksdv52ebnvsck5u2fqdla",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x269fb54ce64f22dd28eb15b4338bd365cc5fb7b2fa487954ba0aee0cc360650e"
+    },
+    {
+      "id": 3,
+      "hash": "0x7c090154038be583755843723daee351872dea15f5c0dbded8ec78ba4bb14a4f",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "13W7Tm79DbtV9yyuLjeK256TZLHqQKUjmgJ8uss27WqZgmua",
+      "metadataUri": "ipfs://bafkreidzkxbjf3nogzg2d2vwwxhk6vqscho7rl2cr4mjt2dshw7vmifnha",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x7c090154038be583755843723daee351872dea15f5c0dbded8ec78ba4bb14a4f"
+    },
+    {
+      "id": 4,
+      "hash": "0x05cade00b46dfc1a792cc3561433d6aeba2920c79865577943ba54a2f4e323a4",
+      "tier": "Gold",
+      "rarity": "Ultra Rare",
+      "owner": "1erinozp829iWKdSTeik8TWjtnU4DCX4WntDwdiwN5mMjWH",
+      "metadataUri": "ipfs://bafkreiebovknq4dygbul63zvssucri2qwkdbirq6x3pdlok6sr4rotyuli",
+      "image": "ipfs://bafybeidxyaxp4xnvfmyzbqi4m4w3c2jtxr5enlmcshxa5mp3k64pntdw5u",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x05cade00b46dfc1a792cc3561433d6aeba2920c79865577943ba54a2f4e323a4"
+    },
+    {
+      "id": 5,
+      "hash": "0x3f10a19304cf84bd6ba8aff5e3a101f4c87ff8c1e10ed9bfed43b7eb85a73ecb",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "1HFq3DbX4tqanTLAx2CAToWnHXg6LRLMzSD4JzYCzCQpw5E",
+      "metadataUri": "ipfs://bafkreifetiuoh5wseonai56jbbh6i2o4y5z5mrsdihpxklp5jvdd5rwkuu",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x3f10a19304cf84bd6ba8aff5e3a101f4c87ff8c1e10ed9bfed43b7eb85a73ecb"
+    },
+    {
+      "id": 6,
+      "hash": "0xe67fed8a1d28e5ef8cd9ac47a41663b93281dc60c2b87eb5dc0e726d453786d5",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "1556APd4jcMDRod9SUxfTwGLasqFy3y3QFMGokkBwTdk2tev",
+      "metadataUri": "ipfs://bafkreieenzi3ggjtanrhfzfkd2jkbi4e4tnmzzl4meda2sfj62u3ixunha",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xe67fed8a1d28e5ef8cd9ac47a41663b93281dc60c2b87eb5dc0e726d453786d5"
+    },
+    {
+      "id": 7,
+      "hash": "0x3668bb70bc10a402c83375d040ad6e4fe87c4b0f75edfcfa1c54b8cc88b80de6",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "13QdJvnJgfoitjrxESwrCWTaLMN8KvXxufDUucXM6EWGuxqh",
+      "metadataUri": "ipfs://bafkreibtybex2lfruyoka6sux36wwkgllmztjjq26ifruasrien7cnw2wu",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x3668bb70bc10a402c83375d040ad6e4fe87c4b0f75edfcfa1c54b8cc88b80de6"
+    },
+    {
+      "id": 8,
+      "hash": "0x81c57e2f2302db5f9db091d7cbbc25523b884a5a48c0de79c413e81c7b001ae9",
+      "tier": "Sapphire",
+      "rarity": "Very Rare",
+      "owner": "13TRAXTALwNp5vApqwiE74fg8G8ypMyaF9TxRfs4RwrCwxUE",
+      "metadataUri": "ipfs://bafkreihe2tm7dvwaavalkmwqu5o6lsp56rhm7vimj2aejruf4o6skfsfyq",
+      "image": "ipfs://bafybeiedo42eflfqdc2fcbpfato2ilguip3gqko2rsigtndsyrhot3kuha",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x81c57e2f2302db5f9db091d7cbbc25523b884a5a48c0de79c413e81c7b001ae9"
+    },
+    {
+      "id": 9,
+      "hash": "0xeeea63b1132a2d15215bd7862116995e6c2494d2e5dffa310e14ad8653d6ed7c",
+      "tier": "Green",
+      "rarity": "Very Rare",
+      "owner": "121eT7YFnDWu6RsbHfVWk4sSH7iW95PxBBszyNs6pRiQVDcg",
+      "metadataUri": "ipfs://bafkreihz6sbalw5ugxah7mcly2hteb66vnrdi4kses7cvxodzvqtpkjcpe",
+      "image": "ipfs://bafybeihg4akwfrsnvvjnf7z2vwzjrxzkpt63gdrsaiflnbmtnat6nbw6ge",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xeeea63b1132a2d15215bd7862116995e6c2494d2e5dffa310e14ad8653d6ed7c"
+    },
+    {
+      "id": 10,
+      "hash": "0x44d13a9512e2f1e1cbf8658dd2e151dc5c7adaab66e33b17477458117d016cc8",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "121dd6J26VUnBZ8BqLGjANWkEAXSb9mWq1SB7LsS9QNTGFvz",
+      "metadataUri": "ipfs://bafkreihxoutpgne6aqeucgsiljafgsv7tms2lw4zze6haujfhcqj4wjcei",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x44d13a9512e2f1e1cbf8658dd2e151dc5c7adaab66e33b17477458117d016cc8"
+    },
+    {
+      "id": 11,
+      "hash": "0x8466b523431e4c3b61a3e2f1e477e2d8e7ea8e6ca572578f2d645dd8b58e114b",
+      "tier": "Copper",
+      "rarity": "Uncommon",
+      "owner": "121dd6J26VUnBZ8BqLGjANWkEAXSb9mWq1SB7LsS9QNTGFvz",
+      "metadataUri": "ipfs://bafkreib2njrhhei76bdc6uuf45exfdczzw4d43l35bdspgkrtogsv3oppy",
+      "image": "ipfs://bafybeifevq3mbxhzulyxc26idjf4u66wb6xxa6okaw5fdkjzszf54qnnz4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x8466b523431e4c3b61a3e2f1e477e2d8e7ea8e6ca572578f2d645dd8b58e114b"
+    },
+    {
+      "id": 12,
+      "hash": "0xa737da21772d5f44a2da295b7cde217b80ff42ac27f561dfef0cc4897b6b3e69",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "14T6CkvrjtfwpuYGZGGxeN6axw4Fw8e6DEFnzW6TmJWUmPYx",
+      "metadataUri": "ipfs://bafkreibwp5zphuhkmhqk7qnqh4opgzag53ymoabpldlafpclio7bu467mm",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xa737da21772d5f44a2da295b7cde217b80ff42ac27f561dfef0cc4897b6b3e69"
+    },
+    {
+      "id": 13,
+      "hash": "0x30a7ca968e167c263e3da4b98a4cb4e70c3b2560b9c38e78c41eaf359c96f641",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "129EYiTbv2J4LkYqRNssUfMuxNLYN8TW2LgfG1Gqyj8wCcs7",
+      "metadataUri": "ipfs://bafkreihkx3t47spqu6mfryfawxrysgxcfgpnk54afoaemboqj573w2bdfe",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x30a7ca968e167c263e3da4b98a4cb4e70c3b2560b9c38e78c41eaf359c96f641"
+    },
+    {
+      "id": 14,
+      "hash": "0xbe7f0bc0fa4393b7b3491d507b140268db1696cc9c813c472a018beeee66aa48",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "14T6CkvrjtfwpuYGZGGxeN6axw4Fw8e6DEFnzW6TmJWUmPYx",
+      "metadataUri": "ipfs://bafkreihuu46k7vc6yptqixkjtk66nx4uclzzt7dxbkfazkri3gsn43ynli",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xbe7f0bc0fa4393b7b3491d507b140268db1696cc9c813c472a018beeee66aa48"
+    },
+    {
+      "id": 15,
+      "hash": "0x881b9f5d0001257e52c4a716a7eda7d3fc084be0fd90d929155e5adc4b7a0d0d",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "15Vd1WdavwMs4n1Zi8BDkFG262iS6Ut5YN57Ew7HJXNfUnzz",
+      "metadataUri": "ipfs://bafkreie2lkok4j25mf3psbyh6s24mifv4mmvkmd6dtthnbmfnnmajjdfx4",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x881b9f5d0001257e52c4a716a7eda7d3fc084be0fd90d929155e5adc4b7a0d0d"
+    },
+    {
+      "id": 16,
+      "hash": "0x9081b4c4d91d8de65981a5d9c1396622788f3f3ae2920def8abbf144049e627d",
+      "tier": "Green",
+      "rarity": "Very Rare",
+      "owner": "12s37eSMQPEN5cuVyBxk2UypUHntwumqBHy7sJkoKpZ1v3HV",
+      "metadataUri": "ipfs://bafkreibtlke2vzgcecwmapwfpyqfoajbnoh5oldnipqvjkzk3yl22h3hyu",
+      "image": "ipfs://bafybeihg4akwfrsnvvjnf7z2vwzjrxzkpt63gdrsaiflnbmtnat6nbw6ge",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x9081b4c4d91d8de65981a5d9c1396622788f3f3ae2920def8abbf144049e627d"
+    },
+    {
+      "id": 17,
+      "hash": "0xcde0be74a79ccddad0785c26f44d3584661b4eebb663a82cd93c87025cef0d1f",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "12s37eSMQPEN5cuVyBxk2UypUHntwumqBHy7sJkoKpZ1v3HV",
+      "metadataUri": "ipfs://bafkreieovplsgyvkxfyf37afhoiql7zf4m4cy5fwcybloetre5xwwyahoe",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xcde0be74a79ccddad0785c26f44d3584661b4eebb663a82cd93c87025cef0d1f"
+    },
+    {
+      "id": 18,
+      "hash": "0xe14eea142150f736d10a8725060c018e358c0ac4a68fb219c542c51018efe9cf",
+      "tier": "Silver",
+      "rarity": "Uncommon",
+      "owner": "148oL3AonNX6qCgJBjoaMh6QrW9EhvdH7Woy2dDV2HAf57jP",
+      "metadataUri": "ipfs://bafkreih34qjyadunucrhcbojc6wh7ouhc4dookjefmen5hzj6u2g6x56oq",
+      "image": "ipfs://bafybeiew5byyfg67ooaxfcuxjr3zhli3mutm2vwuu72oq4wbhdr7l3wujm",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xe14eea142150f736d10a8725060c018e358c0ac4a68fb219c542c51018efe9cf"
+    },
+    {
+      "id": 19,
+      "hash": "0x29d1a6882509a3b01c557c24ac807799c97eba198197229db787abd6540a1ff3",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "12xZZHLCqqsjMbfg32UfkySMLtLp2ViogDjZpU7jE7LG63fZ",
+      "metadataUri": "ipfs://bafkreifryml2wnvnb3tklvpklp6ozvna7nxbwigeifa2epv6gc2scge2bi",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x29d1a6882509a3b01c557c24ac807799c97eba198197229db787abd6540a1ff3"
+    },
+    {
+      "id": 20,
+      "hash": "0x43b3dcf6489eaf47b28c6b0abeae881c28b418f2001291464897401e87f9be61",
+      "tier": "Silver",
+      "rarity": "Uncommon",
+      "owner": "15VAfyMm5LtBwrkzbzZgMUb1SbKAXEqoFppusrDEB2YvLLPu",
+      "metadataUri": "ipfs://bafkreifvti25ijihjyrrkoui5cjvx3avxsm6nxod43m6hsmgxd2en5wkoy",
+      "image": "ipfs://bafybeiew5byyfg67ooaxfcuxjr3zhli3mutm2vwuu72oq4wbhdr7l3wujm",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x43b3dcf6489eaf47b28c6b0abeae881c28b418f2001291464897401e87f9be61"
+    },
+    {
+      "id": 21,
+      "hash": "0x5d5685628f6df7efb7b1b8182743ccf1861324b018198591528965947a738a6a",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "12ujtRx5BJQukFCKyDT1Stv6Go1KXXjjxf8yQJXceejxAXiZ",
+      "metadataUri": "ipfs://bafkreiffagr2ujish7ut2xqmj5tb2kfo2rorkqd4tzjkx4q7tpcs4fl47y",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x5d5685628f6df7efb7b1b8182743ccf1861324b018198591528965947a738a6a"
+    },
+    {
+      "id": 22,
+      "hash": "0x2d00014330b39908813c7a44b173a75d1cd44313e2e45c28dacb297bcdce392e",
+      "tier": "Copper",
+      "rarity": "Uncommon",
+      "owner": "15QCcYFr1ohdkqpPTPtsgL6dDi9yQacFKdz2qtpGkfgsiQ2d",
+      "metadataUri": "ipfs://bafkreiaemcnggls4eiv6afzytrh2x7l56o55uvfwlcrocxtup32456kwlu",
+      "image": "ipfs://bafybeifevq3mbxhzulyxc26idjf4u66wb6xxa6okaw5fdkjzszf54qnnz4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x2d00014330b39908813c7a44b173a75d1cd44313e2e45c28dacb297bcdce392e"
+    },
+    {
+      "id": 23,
+      "hash": "0x5fac5beeb358ae1fbc5fa69debf165c5749772535dffeeaef29ce51a49fa7f43",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "14TKJVcpLW7dU76fpDciKjZx1SqPNQ4uUgifNjzDqdbtFeoe",
+      "metadataUri": "ipfs://bafkreieytp2bomteg3akhrqffhe2oxc7p5lgsoirxhlhny7kv3c5p35gbi",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x5fac5beeb358ae1fbc5fa69debf165c5749772535dffeeaef29ce51a49fa7f43"
+    },
+    {
+      "id": 24,
+      "hash": "0x4ccd54b69d1998c8598af8835c49a3dfc0391677fd9360e4787db6721620d6b0",
+      "tier": "Ruby",
+      "rarity": "Ultra Rare",
+      "owner": "1xucyJoSCkxBuz5N8voe8MgqeTJFpcH2KJBwpL764Q8mKma",
+      "metadataUri": "ipfs://bafkreigx2mkxzrboew5wobmums4afhr7ufnl55s72vo5kum2m7rsutgwoe",
+      "image": "ipfs://bafybeibxtuhl7mgnmuuob2whrbpwed2ye72c45ze57j6fgcbawmd65gh3m",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x4ccd54b69d1998c8598af8835c49a3dfc0391677fd9360e4787db6721620d6b0"
+    },
+    {
+      "id": 25,
+      "hash": "0x813d66145d3b943d9f1a8ade83dfa644a981a0185076cb0396a7d8315aedc68a",
+      "tier": "Ruby",
+      "rarity": "Ultra Rare",
+      "owner": "14j5KdDLd3nxLsLQjo3e5hDMufV7MrZonsaAaCLaZSBKWf2U",
+      "metadataUri": "ipfs://bafkreiho23s6ydox3r7i2uwmha245vi2hs2g2ntzo5ir6yjdn65vqwmydq",
+      "image": "ipfs://bafybeibxtuhl7mgnmuuob2whrbpwed2ye72c45ze57j6fgcbawmd65gh3m",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x813d66145d3b943d9f1a8ade83dfa644a981a0185076cb0396a7d8315aedc68a"
+    },
+    {
+      "id": 26,
+      "hash": "0xad8b6d9730a804a0735f5c071c13d28f8c6e05d6a6370a1ae5ed083731c962bb",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "13fvj4bNfrTo8oW6U8525soRp6vhjAFLum6XBdtqq9yP22E7",
+      "metadataUri": "ipfs://bafkreibeigq2tqgqrnufuznqxf5sh2xk2u4gybckigk7e362lletbpnduy",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xad8b6d9730a804a0735f5c071c13d28f8c6e05d6a6370a1ae5ed083731c962bb"
+    },
+    {
+      "id": 27,
+      "hash": "0xcec35c0ab1572688855ee2ba928b273e6942e720353a47839e259c8f91f09bd3",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "16PN9hTHNkdw6YPcLg7SPvPeoDosMkt3p9epqsrp6dABTBKx",
+      "metadataUri": "ipfs://bafkreien7txupi2pxz6uhubspptezujjack5j7yw32pfwy7li5iu4j6pli",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xcec35c0ab1572688855ee2ba928b273e6942e720353a47839e259c8f91f09bd3"
+    },
+    {
+      "id": 28,
+      "hash": "0x4f5aeafea9e0c1829263319f7aa33abccd2b0ba697abf236f9fb2e01d76f2f16",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "12ZBtv8xvysrGXiPCi4wj5JvTH2XqAoRhEeYhdZCrm3ccJrP",
+      "metadataUri": "ipfs://bafkreih4yjriepgkxm2uvboedal3fu6po5gu6tq33uf2jqpfnjgh6cl4xi",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x4f5aeafea9e0c1829263319f7aa33abccd2b0ba697abf236f9fb2e01d76f2f16"
+    },
+    {
+      "id": 29,
+      "hash": "0xbd4d6fca4bacbb45b017fc8f25cbd1fa91b1c08d8ecd75dd65fa6de7f0de2c68",
+      "tier": "Sapphire",
+      "rarity": "Very Rare",
+      "owner": "16Pb29QCf6LDBAJSwbyreV2J3PPsX7XtAZJsxRYXKrhjpvpy",
+      "metadataUri": "ipfs://bafkreififhhqumzlt6inganqhfgjl5jw5esacbjore2byc52cqmsf2iixq",
+      "image": "ipfs://bafybeiedo42eflfqdc2fcbpfato2ilguip3gqko2rsigtndsyrhot3kuha",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xbd4d6fca4bacbb45b017fc8f25cbd1fa91b1c08d8ecd75dd65fa6de7f0de2c68"
+    },
+    {
+      "id": 30,
+      "hash": "0x3a276ea34ab76ccc42e737c50590277a87bfe08ca661543814c06345520caae1",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "128pmEUBSGjGeXZXNaAmomAJgVn77L74YT7Zdjd3fP63HWNP",
+      "metadataUri": "ipfs://bafkreihyvrlkdl4vlwptihp25oc4ckgohc5up2mjvwg4n6kqjl3afcaxwu",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x3a276ea34ab76ccc42e737c50590277a87bfe08ca661543814c06345520caae1"
+    },
+    {
+      "id": 31,
+      "hash": "0xf5e3a4924a49219ba94bc4d051215b4602dffe3a021d99071f407512770ded8b",
+      "tier": "Emerald",
+      "rarity": "Rare",
+      "owner": "1EuiBuYzFNWZA9Zo6BkmajKfWmJTY5fcbnoFM4iMinM6shB",
+      "metadataUri": "ipfs://bafkreifxkm74r6c3puqys3xcyqk34o53omaug7jf6tyxdryttzypzg2ure",
+      "image": "ipfs://bafybeiambyizsvg2ecenbn7qz2nxscapnqshqowrhqkjmj4uir5wqmhj3e",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xf5e3a4924a49219ba94bc4d051215b4602dffe3a021d99071f407512770ded8b"
+    },
+    {
+      "id": 32,
+      "hash": "0x0cbc8820833a092e6fa95324f38f6206839c7b47ce20a8d44679979887b12d25",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "13SkZi7knHeJT3tq5EKsEsf9hWCtKsJSokKnqA4itT51yv1x",
+      "metadataUri": "ipfs://bafkreihpv35cn2hvv5rxfvnivcnkjtzbimrdkvfhv73qsqki7xhmjn7gcq",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x0cbc8820833a092e6fa95324f38f6206839c7b47ce20a8d44679979887b12d25"
+    },
+    {
+      "id": 33,
+      "hash": "0x6f45e4597ef0eb173fdd3cfda1ab8ba4148e0c8cf7433f12e81d8356816e29fc",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "138qHhjBFVCgxtcmvFBWQAjVkiH62Kru9RbC4cYnVeJrcdqT",
+      "metadataUri": "ipfs://bafkreiggieibhuiqt7glwd2yhtx667vqsbtzwijgus45xypyz67f3yhieu",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x6f45e4597ef0eb173fdd3cfda1ab8ba4148e0c8cf7433f12e81d8356816e29fc"
+    },
+    {
+      "id": 34,
+      "hash": "0x4c2908b2dac79b918f508efc61362d981ca1c18097b552330487b39ab5606c17",
+      "tier": "Gold",
+      "rarity": "Ultra Rare",
+      "owner": "13jBAtYJar4xujPaEx41FxjSt9PqU7LqJRbySJiVdMtuWN42",
+      "metadataUri": "ipfs://bafkreieudketqdfabyojrzz35db7ni54yj2xe6gzca35d4buadyx6qjqda",
+      "image": "ipfs://bafybeidxyaxp4xnvfmyzbqi4m4w3c2jtxr5enlmcshxa5mp3k64pntdw5u",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x4c2908b2dac79b918f508efc61362d981ca1c18097b552330487b39ab5606c17"
+    },
+    {
+      "id": 35,
+      "hash": "0x13d3470b709ba57e3a747a08ad5b45e5a82f716c26926e51e7ed6c3b590b38d8",
+      "tier": "Graphite",
+      "rarity": "Common",
+      "owner": "15ojLFJs4Q3dEd91DfjRv46qFhYAN5g5UfHYaox729Z9m3oC",
+      "metadataUri": "ipfs://bafkreie3232h2qvm46mwmem27fjwcc3rbbzz4na5cq4lrqvjtev2ijxzba",
+      "image": "ipfs://bafybeibq5fo56k4jybyqost32g75jsd7locwkjipiiex2ag6vudrkplwi4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x13d3470b709ba57e3a747a08ad5b45e5a82f716c26926e51e7ed6c3b590b38d8"
+    },
+    {
+      "id": 36,
+      "hash": "0x7baa792eff27a92b8b27d289199fc5831955493c011ebc217dbe7d28278fc8c4",
+      "tier": "Bronze",
+      "rarity": "Common",
+      "owner": "15XcNq36BWorNM6eRuircQnip9Qqs3g75SBK3pd6S3tEbigt",
+      "metadataUri": "ipfs://bafkreienzktks4bftyhe4fqlsgom2pdvt3jyh4fwhiekfzb2tbuhiu3uti",
+      "image": "ipfs://bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0x7baa792eff27a92b8b27d289199fc5831955493c011ebc217dbe7d28278fc8c4"
+    },
+    {
+      "id": 37,
+      "hash": "0xc6b5b44e0e678ce1b30b379ef860bcfa601b42d20318762ee9e13c84996f53e3",
+      "tier": "Green",
+      "rarity": "Very Rare",
+      "owner": "15DxRizmwYFEy8TSe7rg4T6DDVvxbCikMT2dzQS1xuzxS1JV",
+      "metadataUri": "ipfs://bafkreiapkfsmu73atwkr2oiygiqx7rnnjz7kyaj3d2oadmb6aef2kqst3u",
+      "image": "ipfs://bafybeihg4akwfrsnvvjnf7z2vwzjrxzkpt63gdrsaiflnbmtnat6nbw6ge",
+      "animationUrl": "ipfs://bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda?hash=0xc6b5b44e0e678ce1b30b379ef860bcfa601b42d20318762ee9e13c84996f53e3"
+    }
+  ]
+}

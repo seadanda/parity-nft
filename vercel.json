@@ -1,21 +1,30 @@
 {
   "version": 2,
   "buildCommand": "npm run build",
-  "outputDirectory": ".next",
-  "framework": "nextjs",
-  "functions": {
-    "src/app/api/mint/route.ts": {
-      "maxDuration": 300
-    }
-  },
-  "crons": [
+  "outputDirectory": "dist",
+  "framework": null,
+  "routes": [
     {
-      "path": "/cron/cleanup",
-      "schedule": "0 * * * *"
+      "src": "/.*",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: wss://polkadot-asset-hub-rpc.polkadot.io wss://sys.ibp.network/asset-hub-polkadot; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(api|cron)(/.*)?",
+      "dest": "/410.html",
+      "status": 410
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
     }
-  ],
-  "regions": ["iad1"],
-  "env": {
-    "NODE_OPTIONS": "--max-old-space-size=4096"
-  }
+  ]
 }

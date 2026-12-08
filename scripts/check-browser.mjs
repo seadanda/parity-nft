@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { chromium } from "@playwright/test";
+
+const catalogue = JSON.parse(await readFile("public/catalogue.json", "utf8"));
+assert(
+  catalogue.items.length,
+  "A verified catalogue is required for browser checks",
+);
+const hash = catalogue.items[0].hash;
+const csp = JSON.parse(await readFile("vercel.json", "utf8")).routes[0].headers[
+  "Content-Security-Policy"
+];
+const server = spawn("npm", ["run", "preview", "--", "--port", "4179"], {
+  stdio: "pipe",
+});
+let browser;
+try {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try {
+      if ((await fetch("http://127.0.0.1:4179")).ok) break;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  browser = await chromium.launch({
+    headless: true,
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 900 },
+  });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  await page.route("**/catalogue.json", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/viewer.html?*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), "Content-Security-Policy": csp },
+    });
+  });
+  for (const path of [
+    `/view/${hash}`,
+    `/view?hash=${hash}`,
+    `/index.html?hash=${hash}`,
+    `/hash-viewer/${hash}`,
+  ]) {
+    await page.goto(`http://127.0.0.1:4179${path}`);
+    await page.locator("iframe").waitFor();
+    assert.equal(
+      new URL(
+        await page.locator("iframe").getAttribute("src"),
+      ).searchParams.get("hash"),
+      hash,
+    );
+    const initialFrame = await page.locator("iframe").elementHandle();
+    await page.getByText("Listed in the saved collection catalogue.").waitFor();
+    assert(
+      await initialFrame.evaluate((element) => element.isConnected),
+      "Catalogue loading must preserve the active renderer",
+    );
+  }
+  const frame = page
+    .frames()
+    .find((frame) => frame.url().includes("viewer.html"));
+  await frame.waitForFunction(() =>
+    document
+      .querySelector("#tier-info")
+      ?.textContent.includes("Current NFT tier:"),
+  );
+  assert(
+    await frame.locator("#container canvas").count(),
+    "The renderer must create its WebGL canvas",
+  );
+  await page.screenshot({ path: "/tmp/parity-static-viewer.png" });
+  await page.goto(`http://127.0.0.1:4179/view/${hash.slice(2)}`);
+  await page.locator("iframe").waitFor();
+  assert.equal(
+    new URL(await page.locator("iframe").getAttribute("src")).searchParams.get(
+      "hash",
+    ),
+    hash,
+  );
+  await page
+    .frames()
+    .find((frame) => frame.url().includes("viewer.html"))
+    .waitForFunction(() =>
+      document
+        .querySelector("#tier-info")
+        ?.textContent.includes("Current NFT tier:"),
+    );
+  await page.goto("http://127.0.0.1:4179/#/view/%zz");
+  assert.match(await page.locator("h1").textContent(), /Invalid artwork hash/);
+  await page.goto(`http://127.0.0.1:4179/view?hash=${hash}`);
+  await page.locator("iframe").waitFor();
+  await page.locator("nav").getByText("Collection").click();
+  await page.locator(".card").first().waitFor();
+  assert.equal(
+    await page.locator("iframe").count(),
+    0,
+    "Fragment gallery navigation must override a legacy hash query",
+  );
+  await page.goto("http://127.0.0.1:4179/gallery");
+  await page.locator(".card").first().waitFor();
+  assert((await page.locator(".card").count()) <= 12);
+  assert.equal(
+    await page.locator("iframe").count(),
+    0,
+    "Gallery must not start WebGL viewers",
+  );
+  await page.screenshot({
+    path: "/tmp/parity-gallery-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: "/tmp/parity-gallery-mobile.png",
+    fullPage: true,
+  });
+  await page.goto("http://127.0.0.1:4179/tiers");
+  assert.equal(await page.locator(".card").count(), 12);
+  await page.goto("http://127.0.0.1:4179/mint");
+  assert.match(await page.locator("h1").textContent(), /Minting has closed/);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Browser checks passed: legacy links, hash prefix, malformed path, renderer with CSP, static gallery, tiers and closed mint.",
+  );
+} finally {
+  await browser?.close();
+  server.kill();
+}

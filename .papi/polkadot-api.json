@@ -6,7 +6,7 @@
       "wsUrl": "wss://polkadot-asset-hub-rpc.polkadot.io",
       "metadata": ".papi/metadata/dot.scale",
       "genesis": "0x68d56f15f85d3136970ec16946040bc1752654e906147f7e43e9d539d7c3de2f",
-      "codeHash": "0xd863e58d979f0f36f78c2779fa8f99f2ecde98744151e11500655058dae37378"
+      "codeHash": "0x5b3096591215e8965fcd3a1b20ebe4d982443dcc6262021bd597cdd84d4bd136"
     },
     "people": {
       "wsUrl": "wss://polkadot-people-rpc.polkadot.io",

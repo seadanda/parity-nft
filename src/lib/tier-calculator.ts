@@ -1,4 +1,4 @@
-// Tier definitions - MUST match sketch-nobase64.js exactly for deterministic generation
+// Tier definitions must match public/sketch.js for deterministic generation
 export const TIERS = [
   { name: 'Silver', weight: 8, rarity: 'Uncommon', glassColor: '#ffffff', glowColor: '#ffffff' },
   { name: 'Graphite', weight: 20, rarity: 'Common', glassColor: '#2b2f36', glowColor: '#7a8899' },

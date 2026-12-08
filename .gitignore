@@ -47,7 +47,10 @@ data/*.db*
 /whitelist
 .env*.local
 
-/package-lock.json
+/dist
 
 # Generated IPFS viewers
 /ipfs-viewers/
+
+/dist-paseo/
+/paseo-package/
