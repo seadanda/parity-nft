@@ -1,6 +1,6 @@
 # Publish the archive on paseo.li
 
-This package preserves the original renderer and the verified public catalogue. It omits live ownership refresh, so viewing does not depend on a Polkadot RPC connection. Owners are labelled as a snapshot, with public names from a saved Polkadot People identity snapshot. The archive has no wallet, signing or host-login flow.
+The Paseo archive contains the artwork, viewer and saved collection records. It displays owners and public names from finalized snapshots, so browsing does not require a live connection to Polkadot Hub or Polkadot People.
 
 ## Prepare and review
 
@@ -8,7 +8,7 @@ This package preserves the original renderer and the verified public catalogue. 
 npm run build:paseo
 ```
 
-The script writes `paseo-package/app/`, an inventory and SHA-256 checksums. It copies only the interface, catalogue, original renderer, its bundled dependencies and tier previews. It checks that the renderer's bytes match `public/`; it does not regenerate artwork. Repeating it against identical build files produces identical package files. SHA-256 checksums are review aids, not Bulletin CIDs.
+The script writes `paseo-package/app/`, an inventory and SHA-256 checksums. It includes the interface, collection and identity records, hero, artwork, dependencies and tier previews. It checks that the renderer’s bytes match `public/`. Repeating it against identical build files produces identical package files. Use the SHA-256 checksums to check the package’s files. The publishing tool calculates the Bulletin CIDs separately.
 
 Serve `paseo-package/app/` with a static HTTP server. Check the gallery, `/#/how-it-works` and a recorded item's `/#/view/HASH` route. Confirm that the catalogue's block reference is visible, ownership refresh is absent and the animation matches the existing viewer. Use hash routes on hosts without path rewrites.
 
@@ -29,14 +29,14 @@ If a session is needed, run `polkadot-app-deploy login` interactively. The gener
 polkadot-app-deploy ./paseo-package/app tenyearsofparity.paseo --env paseo-next-v2 --js-merkle --config ./paseo-package/polkadot-app-deploy.config.ts
 ```
 
-This command uploads content and changes name records. Package preparation does neither. Do not use `--content-only`: this deployment includes product manifests.
+The publish command uploads the package and updates its name records. Leave out `--content-only` so that it also publishes the product manifests.
 
 ## Manifest records and verification
 
-The generated config supplies the icon and app directory to the publisher. `root-manifest.example.json` is a review example with a deliberately unresolved icon CID; do not publish that placeholder. `app-manifest.json` shows the executable record. The publisher obtains the actual CIDs. The [config reference](https://github.com/paritytech/polkadot-app-deploy/blob/main/docs/product-manifest.md) describes these inputs.
+The generated config supplies the icon and app directory to the publisher. `root-manifest.example.json` shows the root record with a placeholder icon CID. The CLI builds the published root record from the config and the uploaded icon’s CID. `app-manifest.json` shows the executable record. The publisher obtains the actual CIDs. The [config reference](https://github.com/paritytech/polkadot-app-deploy/blob/main/docs/product-manifest.md) describes these inputs.
 
 Verify the root `manifest` text record on `tenyearsofparity.paseo` before the app is launched. The `executable` text record and IPFS `contenthash` belong on `app.tenyearsofparity.paseo`. A missing root manifest makes the product undiscoverable. The app archive must contain `index.html` at its root. These are the [product manifest requirements](https://github.com/paritytech/host-rust-core/blob/main/docs/rfcs/product-manifest.md).
 
-Record the deployed CIDs and name owner, then open `https://tenyearsofparity.paseo.li` and repeat the viewing checks. A successful local build does not verify host rendering or name resolution.
+Record the deployed CIDs and name owner, then open `https://tenyearsofparity.paseo.li` to check name resolution, the gallery and an animated piece.
 
-Bulletin upload accounts need storage authorization; DotNS accounts need the permissions and funds required by the chosen environment. Resolve an authorization failure through the environment operator rather than treating funding as an upload quota. See the [environment setup guide](https://github.com/paritytech/polkadot-app-deploy/blob/main/DEPLOYMENT.md).
+Bulletin upload accounts need storage authorization; DotNS accounts need the permissions and funds required by the chosen environment. If an upload fails for lack of authorization, ask the environment operator to check the storage account’s quota. See the [environment setup guide](https://github.com/paritytech/polkadot-app-deploy/blob/main/DEPLOYMENT.md).

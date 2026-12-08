@@ -30,10 +30,9 @@ class SeededRandom {
   }
 }
 
-// Convert Koda hash to seed - MUST match staging/sketch.js EXACTLY
+// Preserve public/sketch.js’s conversion so existing hashes keep their tiers.
 function hashToSeed(hash: string): number {
-  // KodaDot's standard algorithm: sum 5 chunks of 12 chars each
-  // NOTE: Uses the original hash string INCLUDING "0x" prefix
+  // The five 12-character chunks include the original "0x" prefix.
   let seed = 0;
   for (let hl = 0; hl < 60; hl = hl + 12) {
     seed += parseInt(hash.substring(hl, hl + 12), 16);
@@ -41,7 +40,6 @@ function hashToSeed(hash: string): number {
   return seed;
 }
 
-// Calculate tier from hash
 export function calculateTierFromHash(hash: string) {
   const seed = hashToSeed(hash);
   const rng = new SeededRandom(seed);

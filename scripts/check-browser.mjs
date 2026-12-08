@@ -32,6 +32,12 @@ try {
   });
   page.setDefaultTimeout(15000);
   const errors = [];
+  let recordingGalleryRequests = false;
+  const galleryImageRequests = [];
+  page.on("request", (request) => {
+    if (recordingGalleryRequests && request.resourceType() === "image")
+      galleryImageRequests.push(request.url());
+  });
   await page.route("**/catalogue.json", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     await route.continue();
@@ -116,6 +122,7 @@ try {
     0,
     "Fragment gallery navigation must override a legacy hash query",
   );
+  recordingGalleryRequests = true;
   await page.goto("http://127.0.0.1:4179/gallery");
   await page.locator(".card").first().waitFor();
   assert((await page.locator(".card").count()) <= 12);
@@ -124,6 +131,20 @@ try {
     0,
     "Gallery must not start WebGL viewers",
   );
+  for (const image of await page.locator(".gallery-card img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((image) => image.decode());
+    assert.match(
+      await image.evaluate((image) => image.currentSrc),
+      /tier-thumbnails\/[^/]+-(512|1024)\.webp$/,
+    );
+  }
+  const artworkLink = await page
+    .locator(".gallery-card .art")
+    .first()
+    .getAttribute("href");
+  assert.equal(artworkLink, `#/view/${hash}`);
+  await page.evaluate(() => scrollTo(0, 0));
   await page.locator(".identity-name").first().waitFor();
   await page.screenshot({
     path: "/tmp/parity-gallery-desktop.png",
@@ -134,6 +155,15 @@ try {
     path: "/tmp/parity-gallery-mobile.png",
     fullPage: true,
   });
+  recordingGalleryRequests = false;
+  assert(
+    !galleryImageRequests.some((url) => /\/tier-images\/.*\.png/.test(url)),
+    "Gallery must not request original tier PNGs",
+  );
+  assert(
+    galleryImageRequests.some((url) => /\/tier-thumbnails\/.*\.webp/.test(url)),
+    "Gallery must load generated thumbnails",
+  );
   await page.goto("http://127.0.0.1:4179/tiers");
   assert.equal(await page.locator(".card").count(), 2);
   await page.getByRole("button", { name: "Legendary (3)" }).click();

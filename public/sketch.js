@@ -28,7 +28,6 @@ function initThreeJS() {
     let seedValue = null;
     let seededRng = null;
     let mintId;
-    let logoRadius = 1.0; // Store logo radius for camera positioning on resize
 
     // Configuration parameters
     const params = {
@@ -172,20 +171,6 @@ function initThreeJS() {
                     console.log('Forced tier mode:', requestedTier);
                 } else {
                     console.warn('Invalid tier parameter format - using random');
-                }
-            }
-
-            // Check for autoRotate parameter
-            if (usp.has('autoRotate')) {
-                const autoRotateValue = usp.get('autoRotate').toLowerCase();
-                params.autoRotate = autoRotateValue === 'true' || autoRotateValue === '1';
-            }
-
-            // Check for rotationSpeed parameter
-            if (usp.has('rotationSpeed')) {
-                const speed = parseFloat(usp.get('rotationSpeed'));
-                if (!isNaN(speed)) {
-                    params.rotationSpeed = Math.max(0, Math.min(5.0, speed));
                 }
             }
         } catch (e) { /* no-op */ }
@@ -406,21 +391,21 @@ function initThreeJS() {
         object.position.sub(center);
 
         // Approx radius (use max dimension / 2)
-        logoRadius = Math.max(size.x, size.y, size.z) * 0.5 || 1.0;
+        const radius = Math.max(size.x, size.y, size.z) * 0.5 || 1.0;
 
         // Position camera along +Y looking at origin
-        const cameraY = logoRadius * 3.0;
+        const cameraY = radius * 3.0;
         camera.position.set(0, cameraY, 0);
-        camera.near = Math.max(0.1, logoRadius * 0.01);
+        camera.near = Math.max(0.1, radius * 0.01);
         // Keep a large far plane so distant stars remain visible
-        camera.far = Math.max(5000, logoRadius * 100.0);
+        camera.far = Math.max(5000, radius * 100.0);
         camera.updateProjectionMatrix();
 
         // Controls disabled; ensure camera looks at origin
         camera.lookAt(0, 0, 0);
 
         // Size and position background sphere just behind the logo (further along -X)
-        const desiredBgRadius = logoRadius * 1.4;
+        const desiredBgRadius = radius * 1.4;
         const baseSphereRadius = 3; // geometry radius reference
         const scale = desiredBgRadius / baseSphereRadius;
     }
@@ -647,14 +632,6 @@ function initThreeJS() {
 
     function onWindowResize() {
         camera.aspect = window.innerWidth / window.innerHeight;
-
-        // Adjust camera distance based on aspect ratio to maintain proper framing
-        // For wide screens (aspect > 1), we can move closer; for tall screens, move further
-        const aspectFactor = camera.aspect < 1 ? 1 / camera.aspect : 1;
-        const cameraY = logoRadius * 3.0 * aspectFactor;
-        camera.position.set(0, cameraY, 0);
-        camera.lookAt(0, 0, 0);
-
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
         if (composer) {
@@ -854,13 +831,9 @@ function initThreeJS() {
 
     function drawStamp() {
         if (!stampCtx) return;
-        // Scale text based on window size (using a base size of 1000px for better scaling)
-        const baseWidth = 1000;
-        const scale = Math.max(0.8, window.innerWidth / baseWidth); // Minimum 0.8x, no cap for large sizes
-        const pad = 14 * scale;
+        const pad = 14;
         const line1 = `Tier: ${params.currentTier}`;
-        // Show mint ID only if we have a hash (real mint)
-        const line2 = seedValue ? `Mint: ${mintId}` : null;
+        const line2 = `Mint: ${mintId}`;
         const line3 = `Parity • 10 Years`;
         const x = window.innerWidth - pad;
         const y = window.innerHeight - pad;
@@ -869,21 +842,19 @@ function initThreeJS() {
         stampCtx.textBaseline = 'bottom';
         // Shadow glow
         stampCtx.shadowColor = 'rgba(255,255,255,0.35)';
-        stampCtx.shadowBlur = 6 * scale;
+        stampCtx.shadowBlur = 6;
         // Big bold title
-        stampCtx.font = `900 ${32 * scale}px "Unbounded", Arial, sans-serif`;
+        stampCtx.font = '900 32px "Unbounded", Arial, sans-serif';
         stampCtx.fillStyle = 'rgba(255,255,255,0.85)';
         stampCtx.fillText(line3, x, y);
         // Tier
-        stampCtx.font = `${13 * scale}px Arial`;
+        stampCtx.font = '13px Arial';
         stampCtx.fillStyle = 'rgba(255,255,255,0.70)';
-        stampCtx.fillText(line1, x, y - (40 * scale));
-        // Mint ID (only if hash was provided)
-        if (line2) {
-            stampCtx.font = `${12 * scale}px Arial`;
-            stampCtx.fillStyle = 'rgba(255,255,255,0.55)';
-            stampCtx.fillText(line2, x, y - (60 * scale));
-        }
+        stampCtx.fillText(line1, x, y - 40);
+        // Mint id
+        stampCtx.font = '12px Arial';
+        stampCtx.fillStyle = 'rgba(255,255,255,0.55)';
+        stampCtx.fillText(line2, x, y - 60);
         // Reset shadow
         stampCtx.shadowBlur = 0;
     }

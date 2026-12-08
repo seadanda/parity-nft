@@ -2,7 +2,7 @@
 
 A static viewer for the NFT collection celebrating Parity's tenth anniversary on Polkadot Hub. The drop is closed. Visitors can browse the public collection and open the original generative artwork without signing in or connecting a wallet.
 
-The [How I built this article](docs/how-it-works.md) explains how to launch a collection using the Nfts pallet, publish its artwork and metadata, verify the mint, and build a viewer. It also records the original application's stack and why the viewing site no longer needs its backend.
+The [How I built this article](docs/how-it-works.md) explains how to launch a collection using the Nfts pallet, publish its artwork and metadata, verify the mint, and build a viewer. It includes the choices behind the minting application and its replacement with a static viewer.
 
 ## Run locally
 
@@ -22,19 +22,19 @@ Vite writes the site to `dist/`. No database, email service, IPFS upload credent
 
 ## Public data and chain reads
 
-`public/catalogue.json` contains public NFT records exported at a finalized block. Its provenance includes the chain genesis hash, collection ID, block hash and block number. The browser uses PAPI to refresh owners at a finalized block, checks the chain genesis hash and reports unavailable reads separately from a successful result. A saved owner is a snapshot, not a claim of current ownership.
+`public/catalogue.json` contains NFT records exported at a finalized block, identified by the chain genesis hash, collection ID, block hash and block number. The Vercel edition can use PAPI to refresh owners from the chain. The Paseo archive shows the saved records. The interface identifies the snapshot or live block that supplied the owner details.
 
-Owner names come from public identities on Polkadot People. The viewer shows a display name above its address when one is set, including parent/subidentities. `public/identities.json` records a finalized snapshot; the Vercel edition also looks up visible owners directly on People. Unavailable reads retain the saved name. Run `npm run export:identities` after exporting the catalogue to update that snapshot.
+Owner names come from public identities on Polkadot People. The viewer shows the account’s display name above its address when one is set, including names inherited from a parent identity. `public/identities.json` records a finalized snapshot; the Vercel edition also looks up visible owners directly on People. Unavailable reads retain the saved name. Run `npm run export:identities` after exporting the catalogue to update that snapshot.
 
-To export a verified collection, provide its ID and explicitly confirm the chain:
+To export the collection, provide its ID and chain genesis hash:
 
 ```sh
 npx tsx scripts/export-catalogue.ts --collection COLLECTION_ID --genesis 0x68d56f15f85d3136970ec16946040bc1752654e906147f7e43e9d539d7c3de2f --out public/catalogue.json
 ```
 
-Review the exported provenance, item count and artwork hashes before publishing. Do not substitute a new random hash for a missing item. The exporter rejects incomplete records rather than inventing artwork.
+Before publishing, check the exported chain and block references, item count and artwork hashes. The exporter rejects incomplete records because a missing hash prevents the viewer from reproducing the artwork.
 
-The chain records ownership and metadata pointers. The referenced JSON and artwork are off-chain content. Browser RPC endpoints and IPFS gateways remain external availability dependencies even though the site has no application backend.
+The chain records ownership and metadata pointers. The referenced JSON and artwork are off-chain content. Live ownership and identity lookups require chain RPC access. Links to IPFS metadata and artwork require an available gateway.
 
 ## Routes and artwork
 
@@ -44,9 +44,9 @@ The original standalone viewer is `public/viewer.html`. Preserve its bytes and t
 
 ## Hosting
 
-`vercel.json` configures `npm run build`, the `dist` output directory and static route fallback. The project's Git integration deploys pushes to `main`; a local build alone does not establish that a deployment is live. Former API and cron paths return a closed response.
+`vercel.json` configures `npm run build`, the `dist` output directory and static route fallback. The project’s Git integration deploys pushes to `main`. Former API and cron paths return HTTP 410.
 
-The build produces static files that can also be served by another host. Verify that host's base path, routes, response headers and browser access to the RPC endpoints before publishing a copy.
+For the archive hosted through paseo.li, follow [the package and deployment instructions](docs/paseo-deployment.md). It uses the saved catalogue and identity records without live chain lookups.
 
 ## Source layout
 
@@ -56,7 +56,7 @@ The build produces static files that can also be served by another host. Verify 
 - `scripts/export-catalogue.ts`: export public collection data.
 - `public/`: catalogue, original artwork and static assets.
 
-The earlier Next.js minting service used Turso/SQLite, Nodemailer with ProtonMail SMTP, Pinata and PAPI. Its implementation remains in Git history for reference; it is not part of the current serving architecture.
+The earlier Next.js minting service used Turso/SQLite, Nodemailer with ProtonMail SMTP, Pinata and PAPI. Its implementation remains in Git history.
 
 ## License
 

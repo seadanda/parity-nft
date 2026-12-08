@@ -54,3 +54,5 @@ data/*.db*
 
 /dist-paseo/
 /paseo-package/
+
+/bulletin-preservation/

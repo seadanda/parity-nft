@@ -1,4 +1,4 @@
-// Tier definitions matching the backend
+// Keep these names, colours and weights aligned with public/sketch.js.
 export interface Tier {
   name: string;
   weight: number;

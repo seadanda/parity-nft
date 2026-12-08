@@ -23,7 +23,6 @@ function mountScene(container) {
         if (!disposed && environmentReady && modelReady) document.body.dataset.ready = 'true';
     };
     let environmentTarget;
-    // Application state variables
     let scene;
     let camera;
     let renderer;
@@ -61,45 +60,34 @@ function mountScene(container) {
         // Lighting
         ambientIntensity: 0.4,
         directionalIntensity: 1.0,
-        // Environment
         envMapIntensity: 1.0,
     };
     function init() {
         const containerWidth = container.clientWidth;
         const containerHeight = container.clientHeight;
-        // Create scene
         scene = new THREE.Scene();
-        // Create camera
         camera = new THREE.PerspectiveCamera(75, containerWidth / containerHeight, 0.1, 1000);
         camera.position.set(0, 0, 5);
-        // Renderer with transparent background (EXACT from hero.js)
+        // Let the site background show through the canvas.
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(containerWidth, containerHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setClearColor(0x000000, 0); // Transparent background
+        renderer.setClearColor(0x000000, 0);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.0;
         container.appendChild(renderer.domElement);
-        // Setup lighting
         setupLighting();
-        // Load HDR environment map
         loadHDREnvironment();
-        // Load 3D logo
         loadLogo();
-        // Setup post-processing for glow effect
         setupPostProcessing();
-        // Start animation loop
         animate();
     }
     function setupLighting() {
-        // Ambient light
         const ambientLight = new THREE.AmbientLight(0x404040, params.ambientIntensity);
         scene.add(ambientLight);
-        // Directional light
         const directionalLight = new THREE.DirectionalLight(0xffffff, params.directionalIntensity);
         directionalLight.position.set(5, 5, 5);
         scene.add(directionalLight);
-        // Point lights for extra illumination
         const pointLight1 = new THREE.PointLight(0x4da6ff, 0.5, 100);
         pointLight1.position.set(10, 10, 10);
         scene.add(pointLight1);
@@ -136,20 +124,16 @@ function mountScene(container) {
                 return;
             }
             logoMesh = gltf.scene;
-            // Apply glass-ice material to all meshes
             logoMesh.traverse(function (child) {
                 if (child.isMesh) {
                     updateGlassMaterial(child);
                 }
             });
-            // Ensure clean transform for framing
             logoMesh.scale.setScalar(1);
             logoMesh.position.set(0, 0, 0);
             logoMesh.rotation.set(0, 0, 0);
             scene.add(logoMesh);
-            // Center the logo and frame camera
             frameToObject(logoMesh);
-            // Create simple edge glow overlay
             createEdgeGlow();
             modelReady = true;
             markReady();
@@ -158,7 +142,6 @@ function mountScene(container) {
         });
     }
     function frameToObject(object) {
-        // Compute bounding box and center
         const box = new THREE.Box3().setFromObject(object);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -166,15 +149,12 @@ function mountScene(container) {
         box.getCenter(center);
         // Re-center object to world origin for clean rotation about Z
         object.position.sub(center);
-        // Approx radius (use max dimension / 2)
         const radius = Math.max(size.x, size.y, size.z) * 0.5 || 1.0;
-        // Position camera along +Y looking at origin
         const cameraY = radius * 3.0;
         camera.position.set(0, cameraY, 0);
         camera.near = Math.max(0.1, radius * 0.01);
         camera.far = Math.max(5000, radius * 100.0);
         camera.updateProjectionMatrix();
-        // Ensure camera looks at origin
         camera.lookAt(0, 0, 0);
     }
     function createGlassMaterial() {
@@ -201,13 +181,11 @@ function mountScene(container) {
     function createEdgeGlow() {
         if (!logoMesh)
             return;
-        // Remove previous glow if any
         if (logoGlowMesh && logoGlowMesh.parent) {
             logoGlowMesh.parent.remove(logoGlowMesh);
         }
         if (!params.edgeGlowEnabled)
             return;
-        // Clone hierarchy
         logoGlowMesh = logoMesh.clone(true);
         // Fresnel-based shader material for fuzzy, non-rectangular glow
         const glowMaterial = new THREE.ShaderMaterial({
@@ -253,14 +231,12 @@ function mountScene(container) {
                 child.userData.isGlow = true;
             }
         });
-        // Use local transform so it follows the logo
         logoGlowMesh.position.set(0, 0, 0);
         logoGlowMesh.rotation.set(0, 0, 0);
         logoGlowMesh.scale.copy(logoMesh.scale).multiplyScalar(params.edgeGlowScale);
         logoGlowMesh.renderOrder = 1;
         // Parent to the logo so it inherits rotation/position
         logoMesh.add(logoGlowMesh);
-        // Recreate iridescence overlay if enabled
         if (params.iridescenceEnabled)
             createIridescenceOverlay();
     }
@@ -268,7 +244,6 @@ function mountScene(container) {
         removeIridescenceOverlay();
         if (!logoMesh || !params.iridescenceEnabled)
             return;
-        // Clone the logo hierarchy
         iridescenceMesh = logoMesh.clone(true);
         const iriMaterial = new THREE.ShaderMaterial({
             uniforms: {
@@ -290,7 +265,6 @@ function mountScene(container) {
           varying vec3 vViewDir;
           uniform float uThickness;
           uniform float uIntensity;
-          // Simple rainbow palette
           vec3 hsv2rgb(vec3 c){
             vec3 rgb = clamp( abs(mod(c.x*6.0+vec3(0.,4.,2.),6.)-3.)-1., 0., 1. );
             rgb = rgb*rgb*(3.0-2.0*rgb);
@@ -335,31 +309,18 @@ function mountScene(container) {
         }
     }
     function setupPostProcessing() {
-        // Disabled - using direct rendering for transparency
-        // composer = new EffectComposer(renderer);
-        // const renderPass = new RenderPass(scene, camera);
-        // composer.addPass(renderPass);
-        // const bloomPass = new UnrealBloomPass(
-        //   new THREE.Vector2(container.clientWidth, container.clientHeight),
-        //   params.bloomStrength,
-        //   params.bloomRadius,
-        //   params.bloomThreshold
-        // );
-        // composer.addPass(bloomPass);
+        // Render directly to preserve the canvas’s transparent background.
     }
     function animate() {
         if (disposed)
             return;
         animationFrameId = requestAnimationFrame(animate);
-        // Rotate only the logo around Z axis (glow/iridescence inherit as children)
         if (logoMesh && params.autoRotate) {
             const delta = 0.005 * params.rotationSpeed;
             logoMesh.rotation.z += delta;
         }
-        // Direct rendering (no post-processing) for transparency support
         renderer.render(scene, camera);
     }
-    // Handle resize
     const handleResize = () => {
         if (!container)
             return;
@@ -373,9 +334,7 @@ function mountScene(container) {
     };
     const observer = new ResizeObserver(handleResize);
     observer.observe(container);
-    // Initialize
     init();
-    // Cleanup
     return () => {
         if (disposed)
             return;
