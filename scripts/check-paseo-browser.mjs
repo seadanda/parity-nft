@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+
+const root = path.resolve(process.env.PASEO_APP_DIR ?? 'paseo-package/app');
+let viewerNavigations = 0;
+let viewerFetches = 0;
+const catalogue = JSON.parse(await readFile(path.join(root, 'catalogue.json'), 'utf8'));
+const hash = catalogue.items[0].hash;
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = createServer(async (request, response) => {
+  let name = new URL(request.url, 'http://localhost').pathname;
+  if (name === '/viewer.html') {
+    if (request.headers['sec-fetch-mode'] === 'navigate') {
+      viewerNavigations++;
+      response.setHeader('Content-Type', 'text/html');
+      response.end("<h1>Couldn't start the app</h1><p>The host did not deliver the sandbox contract</p>");
+      return;
+    }
+    viewerFetches++;
+  }
+  if (!path.extname(name) || name === '/') name = '/index.html';
+  try {
+    const file = path.join(root, name);
+    assert(file.startsWith(`${root}/`));
+    response.setHeader('Content-Type', types[path.extname(file)] ?? 'application/octet-stream');
+    response.end(await readFile(file));
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+let browser;
+try {
+  browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage();
+  const failures = [];
+  page.on('response', response => { if (response.status() >= 400) failures.push(response.url()); });
+  page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') failures.push(request.url()); });
+  page.on('websocket', socket => failures.push(`WebSocket: ${socket.url()}`));
+  page.on('pageerror', error => failures.push(error.message));
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
+    failures.push(`External request: ${url}`);
+    return route.abort();
+  });
+  await page.addInitScript(() => {
+    window.renderedArtwork = [];
+    window.addEventListener('message', event => {
+      if (event.data?.type === 'kodahash/render/completed') window.renderedArtwork.push(event.data.payload);
+    });
+  });
+  await page.goto(origin);
+  await page.locator('.gallery-card').first().waitFor();
+  assert.equal(await page.locator('h1').textContent(), 'Minted NFTs');
+  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['Gallery', 'Tiers']);
+  assert.equal(await page.locator('#hero-art, #refresh').count(), 0);
+  await page.locator('.desktop-nav').getByText('Tiers').click();
+  for (const rarity of ['Common', 'Uncommon', 'Rare', 'Very Rare', 'Ultra Rare', 'Legendary']) {
+    await page.locator(`[data-rarity="${rarity}"]`).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.tier-card img')].every(img => img.complete && img.naturalWidth > 0));
+    for (const src of await page.locator('.tier-card img').evaluateAll(images => images.map(img => img.src))) assert(src.endsWith('.webp'));
+  }
+  for (const route of [`/#/view/${hash}`, `/#/view/${hash.slice(2)}`, `/#/view?hash=${hash}`, `/index.html?hash=${hash}`, `/#/hash-viewer/${hash}`]) {
+    await page.goto(`${origin}${route}`);
+    await page.getByText('Listed in the saved collection catalogue.').waitFor();
+    await page.waitForFunction(() => document.querySelector('iframe')?.contentDocument?.querySelector('#tier-info'));
+    const frame = page.frames().find(frame => frame.url().includes('viewer.html'));
+    assert(frame);
+    assert.equal(new URL(frame.url()).searchParams.get('hash'), hash);
+    await frame.waitForFunction(() => document.querySelector('#tier-info')?.textContent.includes('Current NFT tier:'));
+    assert(await frame.locator('#container canvas').count());
+    assert(await frame.evaluate(() => {
+      const canvas = document.querySelector('#container canvas');
+      const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+      return gl && !gl.isContextLost() && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0;
+    }));
+    await page.waitForFunction(expected => window.renderedArtwork.some(art => art.hash === expected && art.image?.startsWith('data:image/png;base64,')), hash);
+    const rendered = await page.evaluate(() => window.renderedArtwork.at(-1));
+    assert.equal(rendered.hash, hash);
+    assert.equal(new URLSearchParams(rendered.search).get('hash'), hash);
+    assert.equal(rendered.attributes.tier, catalogue.items[0].tier);
+  }
+  await page.getByText('Static tier preview', { exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.static-preview img')?.naturalWidth > 0);
+  const canonical = `https://tenyearsofparity.paseo.li/#/view/${hash}`;
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.copiedLink = value; } } }));
+  await page.locator('#copy').click();
+  assert.equal(await page.evaluate(() => window.copiedLink), canonical);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Blocked'); } } }));
+  await page.locator('#copy').click();
+  assert.equal(await page.locator('#share-link').inputValue(), canonical);
+  assert.equal(await page.locator('#share-link').evaluate(input => input.selectionEnd - input.selectionStart), canonical.length);
+  assert.equal(viewerNavigations, 0);
+  assert(viewerFetches > 0);
+  assert.deepEqual(failures, []);
+  console.log('Paseo package passed: gallery root, tiers, legacy hash routes, original renderer, canonical sharing, no missing assets or external requests.');
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+}

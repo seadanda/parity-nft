@@ -27,10 +27,12 @@ const escape = (value: unknown) =>
 const short = (value: string) =>
   value.length > 20 ? `${value.slice(0, 8)}…${value.slice(-8)}` : value;
 const tierImage = (tier: string) =>
-  new URL(
-    `tier-images/${tier.toLowerCase().replaceAll(" ", "-")}.png`,
-    assetBase,
-  ).href;
+  archiveOnly
+    ? tierThumbnail(tier, 1024)
+    : new URL(
+        `tier-images/${tier.toLowerCase().replaceAll(" ", "-")}.png`,
+        assetBase,
+      ).href;
 const tierThumbnail = (tier: string, size: 512 | 1024) =>
   new URL(
     `tier-thumbnails/${tier.toLowerCase().replaceAll(" ", "-")}-${size}.webp`,
@@ -125,9 +127,10 @@ function requestVisibleIdentities() {
 function shell(content: string) {
   disposeHero?.();
   disposeHero = undefined;
-  const navigation =
-    '<a href="#/">Home</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
-  app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="10 Years of Parity Home"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
+  const navigation = archiveOnly
+    ? '<a href="#/gallery">Gallery</a><a href="#/tiers">Tiers</a>'
+    : '<a href="#/">Home</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
+  app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="${archiveOnly ? "10 Years of Parity Gallery" : "10 Years of Parity Home"}"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
   document.querySelector(".menu-toggle")!.addEventListener("click", (event) => {
     const button = event.currentTarget as HTMLButtonElement;
     const open = button.getAttribute("aria-expanded") !== "true";
@@ -317,6 +320,34 @@ function renderGallery() {
       }
     });
 }
+let archiveViewer: Promise<string> | undefined;
+async function mountArchiveViewer(frame: HTMLIFrameElement, hash: string) {
+  try {
+    archiveViewer ??= fetch(new URL("viewer.html", assetBase)).then((response) => {
+      if (!response.ok) throw new Error("Could not load the artwork viewer");
+      return response.text();
+    });
+    const html = await archiveViewer;
+    if (!frame.isConnected) return;
+    const viewerUrl = new URL("viewer.html", assetBase);
+    viewerUrl.searchParams.set("hash", hash);
+    // Sandbox document navigations start a new app shell. Writing the fetched
+    // document preserves its relative assets and hash without a navigation.
+    const document = frame.contentDocument!;
+    document.open();
+    frame.contentWindow!.history.replaceState(null, "", viewerUrl);
+    document.write(html);
+    document.close();
+  } catch {
+    archiveViewer = undefined;
+    if (frame.isConnected) {
+      const message = document.createElement("p");
+      message.setAttribute("role", "status");
+      message.textContent = "Could not load the animated artwork. Reload to try again, or use the still preview below.";
+      frame.replaceWith(message);
+    }
+  }
+}
 function renderView(hash: string) {
   if (/^[a-fA-F0-9]{64}$/.test(hash)) hash = `0x${hash}`;
   if (!/^0x[a-fA-F0-9]{64}$/.test(hash)) {
@@ -331,12 +362,12 @@ function renderView(hash: string) {
       hash.toLowerCase().replace(/^0x/, ""),
   );
   const tier = item?.tier ?? calculateTierFromHash(hash).name;
-  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1><p class="status">${item ? "Listed in the saved collection catalogue." : catalogue ? "This hash is not in the collection records. You are viewing an artwork preview." : catalogueError ? "Could not load the collection records. This artwork preview has not been matched to an NFT." : "Checking whether this artwork belongs to the collection…"}</p></div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}" allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. A still preview is available below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">NFT metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Artwork on IPFS ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Owner in saved catalogue</dt><dd>${ownerMarkup(item.owner, true)}</dd>` : ""}</dl>${provenance()}</div>`;
+  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1><p class="status">${item ? "Listed in the saved collection catalogue." : catalogue ? "This hash is not in the collection records. You are viewing an artwork preview." : catalogueError ? "Could not load the collection records. This artwork preview has not been matched to an NFT." : "Checking whether this artwork belongs to the collection…"}</p></div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" data-hash="${hash}" ${archiveOnly ? '' : `src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}"`} allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. A still preview is available below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">NFT metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Artwork on IPFS ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Owner in saved catalogue</dt><dd>${ownerMarkup(item.owner, true)}</dd>` : ""}</dl>${provenance()}</div>`;
   const activeFrame =
     document.querySelector<HTMLIFrameElement>(".viewer iframe");
   if (
     activeFrame &&
-    new URL(activeFrame.src).searchParams.get("hash") === hash
+    activeFrame.dataset.hash === hash
   ) {
     const template = document.createElement("template");
     template.innerHTML = content;
@@ -347,15 +378,37 @@ function renderView(hash: string) {
     }
   } else {
     shell(content);
+    if (archiveOnly)
+      void mountArchiveViewer(document.querySelector<HTMLIFrameElement>(".viewer iframe")!, hash);
   }
   requestVisibleIdentities();
   document.querySelector("#copy")?.addEventListener("click", async (e) => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(
+        archiveOnly
+          ? `https://tenyearsofparity.paseo.li/${viewHref(hash)}`
+          : location.href,
+      );
       (e.target as HTMLButtonElement).textContent = "Link copied";
     } catch {
-      (e.target as HTMLButtonElement).textContent =
-        "Copy the address from your browser";
+      if (archiveOnly) {
+        const button = e.target as HTMLButtonElement;
+        let input = document.querySelector<HTMLInputElement>("#share-link");
+        if (!input) {
+          input = document.createElement("input");
+          input.id = "share-link";
+          input.readOnly = true;
+          input.setAttribute("aria-label", "Link to this artwork");
+          input.value = `https://tenyearsofparity.paseo.li/${viewHref(hash)}`;
+          button.after(input);
+        }
+        button.textContent = "Select link to copy";
+        input.focus();
+        input.select();
+      } else {
+        (e.target as HTMLButtonElement).textContent =
+          "Copy the address from your browser";
+      }
     }
   });
 }
@@ -372,7 +425,7 @@ function render() {
     );
     return;
   }
-  if (path.endsWith("/how-it-works")) {
+  if (!archiveOnly && path.endsWith("/how-it-works")) {
     renderHome(true);
     return;
   }
@@ -380,7 +433,7 @@ function render() {
     renderTiers();
     return;
   }
-  if (path === "" || path === "/index.html") {
+  if (!archiveOnly && (path === "" || path === "/index.html")) {
     renderHome();
     return;
   }
