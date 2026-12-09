@@ -1,14 +1,7 @@
-name: Preserve Bulletin assets
+name: Check Bulletin preservation
 
 on:
-  schedule:
-    - cron: '23 4 * * *'
   workflow_dispatch:
-    inputs:
-      apply:
-        description: Renew missing registrations and refresh the dedicated account's authorization
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -42,21 +35,15 @@ jobs:
       - name: Install and build the pinned tool
         working-directory: .bulletin-cli
         run: |
+          npm install --global npm@11.17.0
           npm ci
           npm run build
-      - name: Check and maintain renewals
+      - name: Check renewals
         env:
           BULLETIN_CLI_DIR: ${{ github.workspace }}/.bulletin-cli
-          BULLETIN_RENEWAL_SEED: ${{ secrets.BULLETIN_RENEWAL_SEED }}
           BULLETIN_RENEWAL_ADDRESS: ${{ vars.BULLETIN_RENEWAL_ADDRESS }}
           BULLETIN_RENEWAL_RECEIPT: ${{ runner.temp }}/bulletin-renewal-receipt.json
-          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
-        run: |
-          if [ "$APPLY" = "true" ]; then
-            node scripts/maintain-bulletin.mjs --apply
-          else
-            node scripts/maintain-bulletin.mjs
-          fi
+        run: node scripts/maintain-bulletin.mjs
       - name: Save the finalized-state receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
