@@ -48,6 +48,8 @@ The original standalone viewer is `public/viewer.html`. Preserve its bytes and t
 
 `vercel.json` configures `npm run build`, the `dist` output directory and static route fallback. The project’s Git integration deploys pushes to `main`. Former API and cron paths return HTTP 410.
 
+Vercel is temporary. The planned permanent home is a Polkadot `.dot.li` site once that hosting is usable, with live ownership and identity reads through the host’s chain client. The site will remain view-only, and the Vercel deployment will be retired after the move.
+
 For the archive hosted through paseo.li, follow [the package and deployment instructions](docs/paseo-deployment.md). It opens to the gallery with a compact rotating hero and overview; `/#/about` contains the making-of article and diagrams. It uses the saved catalogue and identity records without live chain lookups.
 
 ## Source layout

@@ -75,10 +75,10 @@ The corresponding `*-blocks.json` files record the exported CAR checksums and bl
 
 The extracted `viewer/app/` is a standalone static site. It can be served by an ordinary static host; hash routes preserve individual viewer links. `viewer/published.json` and [the deployment record](paseo-deployment.md) record the names and CIDs. The example root manifest contains a placeholder icon CID and is not the published root manifest.
 
-Before switching a gateway or cancelling a pinning service, test all original CIDs from the replacement route with the old service unavailable. Keep the recovery bundle in at least two independently controlled locations and test a restore periodically. Bulletin availability also requires renewal of every stored block or chunk, including manifests, under an active authorization with sufficient quota.
+Before switching a gateway or cancelling a pinning service, test all original CIDs from the replacement route with the old service unavailable. Keep the GitHub recovery bundle available and test a restore periodically. Bulletin availability also requires renewal of every stored block or chunk, including manifests, under an active authorization with sufficient quota.
 
 ## Published recovery copy
 
 The [9 December 2026 GitHub release](https://github.com/seadanda/parity-nft/releases/tag/recovery-2026-12-09) holds the recovery archive and its checksum. The uploaded archive was downloaded again and verified against SHA-256 `f8f4e134c879806bf23f00e37afd45ebd48c26b5c8cab5e1e66171bfd597a301`. Its size is 65,106,883 bytes. It predates renewal setup; later renewal receipts are separate release assets.
 
-A second off-machine backup in Parity-controlled storage is still required.
+The current backup arrangement is the GitHub recovery release plus the retained and renewed Bulletin content. No additional backup service is configured. Public IPFS discovery and retrieval must be verified separately before retiring Pinata; see [the retrieval check](public-ipfs-retrieval.md).

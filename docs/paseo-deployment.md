@@ -2,6 +2,12 @@
 
 The Paseo archive contains the artwork, viewer and saved collection records. It displays owners and public names from finalized snapshots, so browsing does not require a live connection to Polkadot Hub or Polkadot People.
 
+## Hosting plan
+
+Vercel is temporary hosting for the web viewer. The Paseo site is a static archive with saved collection and owner records. When hosting on Polkadot through `.dot.li` is usable, the site will move there and the Vercel deployment will be retired.
+
+The planned Polkadot viewer will read current ownership from Polkadot Hub and public identities from Polkadot People through the host’s chain client. It will remain view-only: live reads do not restore minting, claims or transaction signing. The saved catalogue and artwork remain available while chain data loads. This migration has not been implemented; the current Paseo archive does not read live chain state.
+
 ## Prepare and review
 
 ```sh
@@ -63,3 +69,13 @@ The archive contains 48 files totalling 19,370,054 bytes before the publisher ad
 | Root contenthash transaction | `0xdadf2a5be540f3d26bbbe86185fc6e498b107695fa7ae77c62a00cdf0de58f34` |
 
 Bulletin upload accounts need storage authorization; DotNS accounts need the permissions and funds required by the chosen environment. If an upload fails for lack of authorization, ask the environment operator to check the storage account’s quota. See the [environment setup guide](https://github.com/paritytech/polkadot-app-deploy/blob/main/DEPLOYMENT.md).
+
+## Prepared update, 9 December 2026
+
+The revised archive corrects the viewer instructions and explains the move from temporary Vercel hosting to a future live Polkadot viewer. Both builds and both browser checks pass. Its 48 files total 19,370,104 bytes before the publisher adds its manifest.
+
+- Storage CID: `bafybeiaurhr22w7ltacmqjgycquyubf4tbtzm7monypwpmzy2ifz724iem`
+- Inner IPFS root: `bafybeieibo5j2rfcelbiyncxrps3mvm4qc6qdiu4s22flrvxopqhi5ef6i`
+- Finalized upload transaction: `0xf92c601fa8f86ce12d6f11743ed8f3ef80d2a7b5f9ed3ff610079c705b58c63d`
+
+All 22 storage blocks were retrieved and checked against their CIDs. The renewal inventory retains the previous deployment and adds the five new blocks. The live name records still point to the earlier archive; updating both pointers requires the owner's wallet signatures.

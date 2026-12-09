@@ -1,0 +1,23 @@
+[
+  {
+    "cid": "bafkreigbvsvgfz3hlwsu4makuhk3wsa7tbjupaddbzpc4aurmdeqw45ewm",
+    "type": "string",
+    "bytes": 586,
+    "sha256": "c1acaa62e7675da54e300aa1d5bb481f98534780630e5e2e029160c90b73a4b3",
+    "verified": true
+  },
+  {
+    "cid": "bafybeieaehwszaibrc2u6qlunj7fptwqzwgidh45oqqzjb4angv7gxlij4",
+    "type": "string",
+    "bytes": 509,
+    "sha256": "8021ed2c810188b54f41746a7e57ced0cd8c819f9d742194878069abf35d684f",
+    "verified": true
+  },
+  {
+    "cid": "bafybeiblebews2qtwocqwlsdgi2gpnqeczyksl327djlf2ytban2kyjmda",
+    "type": "string",
+    "bytes": 225,
+    "sha256": "2b2049696a13b3850b2e43323467b6041670a92f7af8d2b2eb13081ba5612c18",
+    "verified": true
+  }
+]
