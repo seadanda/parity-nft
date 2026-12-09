@@ -131,7 +131,7 @@ try {
     assert.equal(new URLSearchParams(rendered.search).get('hash'), hash);
     assert.equal(rendered.attributes.tier, catalogue.items[0].tier);
   }
-  await page.getByText('Static tier preview', { exact: true }).click();
+  await page.getByText('View still preview', { exact: true }).click();
   const artworkUrl = new URL(await page.getByRole('link', { name: 'Artwork on Bulletin' }).getAttribute('href'));
   assert.equal(artworkUrl.origin, 'https://paseo-bulletin-next-ipfs.polkadot.io');
   assert.equal(artworkUrl.pathname, `/ipfs/${catalogue.items[0].animationUrl.slice(7).split('?')[0]}/`);
