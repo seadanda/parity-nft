@@ -15,7 +15,7 @@ if (!Number.isSafeInteger(catalogue.collectionId) || !/^0x[\da-f]{64}$/i.test(ca
 }
 const assetNames = (await readdir(path.join(source, 'assets'))).filter(name => /\.(?:js|css|woff2?)$/.test(name));
 const scripts = await Promise.all(assetNames.filter(name => name.endsWith('.js')).map(name => readFile(path.join(source, 'assets', name), 'utf8')));
-if (!scripts.some(script => script.includes('Archive edition'))) throw new Error('Build with VITE_ARCHIVE_ONLY=true before packaging');
+if (!scripts.some(script => script.includes('https://tenyearsofparity.paseo.li/'))) throw new Error('Build with VITE_ARCHIVE_ONLY=true before packaging');
 if (source === destination || source.startsWith(`${destination}${path.sep}`)) throw new Error('Build source must be outside paseo-package');
 
 const renderer = ['viewer.html', 'style.css', 'p5.min.js', 'sketch.js'];

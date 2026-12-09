@@ -1,6 +1,6 @@
 # Tier previews
 
-These original PNG files provide still previews for the tier pages and individual artwork views. The gallery uses smaller WebP derivatives from `public/tier-thumbnails`. The animated artwork opens in the viewer when a visitor selects an NFT.
+These original PNG files provide still previews for the Vercel tier pages and individual artwork views. The galleries and Paseo previews use smaller WebP derivatives from `public/tier-thumbnails`. The animated artwork opens in the viewer when a visitor selects an NFT.
 
 | File | Tier |
 | --- | --- |

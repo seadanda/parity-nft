@@ -76,7 +76,7 @@ try {
       hash,
     );
     const initialFrame = await page.locator("iframe").elementHandle();
-    await page.getByText("Listed in the saved collection catalogue.").waitFor();
+    await page.locator("#view-data [data-owner]").waitFor();
     assert(
       await initialFrame.evaluate((element) => element.isConnected),
       "Catalogue loading must preserve the active renderer",
@@ -85,6 +85,11 @@ try {
   const frame = page
     .frames()
     .find((frame) => frame.url().includes("viewer.html"));
+  const artworkUrl = new URL(await page.getByRole('link', { name: 'Artwork on Bulletin' }).getAttribute('href'));
+  assert.equal(artworkUrl.origin, 'https://paseo-bulletin-next-ipfs.polkadot.io');
+  assert.equal(artworkUrl.pathname, `/ipfs/${catalogue.items[0].animationUrl.slice(7).split('?')[0]}/`);
+  assert.equal(artworkUrl.searchParams.get('hash'), hash);
+  assert.equal(await page.getByRole('link', { name: 'NFT metadata' }).getAttribute('href'), `https://paseo-bulletin-next-ipfs.polkadot.io/ipfs/${catalogue.items[0].metadataUri.slice(7)}`);
   await frame.waitForFunction(() =>
     document
       .querySelector("#tier-info")
@@ -207,10 +212,7 @@ try {
     assert.equal(await page.locator(".overview-intro > p").count(), 2);
     assert.equal(await page.locator(".home-guide").count(), 1);
     assert.equal(await page.locator(".article-section > h2").count(), sectionCount);
-    assert.equal(
-      await page.getByText("I made this collection for Parity’s tenth anniversary:", { exact: false }).count(),
-      1,
-    );
+    assert.match(await page.locator(".overview-intro").textContent(), /Parity/);
     await page.waitForFunction(() =>
       Math.abs(document.querySelector("#how-it-works").getBoundingClientRect().top - 64) < 2,
     );

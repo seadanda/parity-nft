@@ -2,7 +2,7 @@
 
 I made this collection for Parity’s tenth anniversary: a glass Parity logo in twelve colour and rarity tiers, issued as NFTs on Polkadot Hub. Minting has closed. You can still browse the collection, see its owners and open each piece in the interactive viewer.
 
-The project had two jobs: distribute NFTs to eligible people, then let anyone view them. The first needed email verification and a minting service. The second can run as a static website.
+I built a claim flow with email verification for the drop, then replaced it with a static gallery and viewer. This is how I made the artwork, issued the NFTs on Polkadot Hub and kept them viewable after minting closed.
 
 ## What makes up one NFT?
 
@@ -31,7 +31,7 @@ The tier weights, hash-to-seed conversion and order of the program’s choices a
 
 <details class="article-detail"><summary>How I generated the hash</summary><p>The minting code calculated a SHA-256 hash from the lowercased email address, collection ID and item ID, separated by colons. Hashing an email does not make it anonymous. The viewer uses the hash saved in the NFT’s metadata and does not need the email address.</p></details>
 
-Publish the renderer and its assets first, then the preview images. I uploaded images and metadata through Pinata. Each metadata document describes the NFT and points to the preview image and interactive artwork. The artwork link includes the item’s hash so that the viewer knows which piece to draw.
+To launch a collection, publish the renderer and its assets first, then the preview images. I uploaded images and metadata through Pinata. Each metadata document describes the NFT and points to the preview image and interactive artwork. The artwork link includes the item’s hash so that the viewer knows which piece to draw.
 
 <details class="article-detail"><summary>What goes in the metadata?</summary><dl class="article-fields"><div><dt><code>name</code> and <code>description</code></dt><dd>The title and description shown by a viewer.</dd></div><div><dt><code>image</code></dt><dd>An IPFS link to the still preview.</dd></div><div><dt><code>animation_url</code></dt><dd>An IPFS link to the HTML viewer, with the artwork hash in its query string.</dd></div><div><dt><code>attributes</code></dt><dd>The item ID, hash, tier and rarity.</dd></div></dl></details>
 
@@ -61,7 +61,7 @@ The drop used an email allowlist. The application checked eligibility, verified 
 <figure class="article-diagram" aria-labelledby="claim-flow-caption">
   <figcaption id="claim-flow-caption">The claim flow during the drop</figcaption>
   <ol class="article-flow article-flow-four">
-    <li><span class="diagram-label">1 · Eligibility</span><h3>Check the email</h3><p>Look it up in the allowlist and check whether it has claimed.</p></li>
+    <li><span class="diagram-label">1 · Eligibility</span><h3>Check the email</h3><p>Check that the email address is on the allowlist and has not already been used to claim an NFT.</p></li>
     <li><span class="diagram-label">2 · Verification</span><h3>Enter the code</h3><p>The person receives an email code and enters it in the application.</p></li>
     <li><span class="diagram-label">3 · Recipient</span><h3>Choose an account</h3><p>Provide the address that will own the NFT.</p></li>
     <li><span class="diagram-label">4 · Mint</span><h3>Issue the item</h3><p>The service publishes metadata and submits the mint to Polkadot Hub.</p></li>
@@ -72,11 +72,15 @@ I chose the frontend stack and built a backend for email authentication to ship 
 
 <dl class="article-stack"><div><dt>Next.js</dt><dd>The React interface and server routes.</dd></div><div><dt>Turso / SQLite</dt><dd>The allowlist, verification codes and minting state; SQLite was used locally.</dd></div><div><dt>Nodemailer + ProtonMail SMTP</dt><dd>Verification and confirmation emails.</dd></div><div><dt>Pinata</dt><dd>IPFS uploads for images and metadata.</dd></div><div><dt>PAPI</dt><dd>Building and submitting chain transactions.</dd></div><div><dt>Three.js</dt><dd>Drawing the interactive artwork.</dd></div></dl>
 
-The database tracked claims against the email allowlist. Polkadot Hub recorded NFT ownership. Before retiring the minting service, export the item IDs, owners, metadata links, artwork hashes and finalized block references, and compare those records with the database.
+The database tracked claims against the email allowlist. Polkadot Hub recorded NFT ownership. To retire a minting service, first export the item IDs, owners, metadata links, artwork hashes and finalized block references, then compare those records with the database.
 
 ## 4. Keep the collection viewable
 
-After the drop closed, I replaced the minting application with a static site. It serves HTML, JavaScript and assets, with a saved catalogue of the collection at a finalized block. Viewing a piece no longer needs email verification, a database or a transaction signer.
+After the drop closed, I replaced the minting application with a static site. It serves HTML, JavaScript and assets, with collection records exported at a finalized block. Viewing a piece no longer needs email verification, a database or a transaction signer.
+
+The gallery loads WebP previews generated from the original PNGs. Opening a piece runs the original HTML and JavaScript renderer with the NFT’s hash.
+
+The original metadata and artwork are also stored on Bulletin under the same IPFS content identifiers. The site’s artwork and metadata links open those files through Bulletin’s IPFS gateway. Moving the hosting does not require changing the NFTs or their recorded links.
 
 <figure class="article-diagram" aria-labelledby="viewer-flow-caption">
   <figcaption id="viewer-flow-caption">What the viewer reads</figcaption>
@@ -90,6 +94,6 @@ Build the catalogue by reading the collection’s items and owners, then resolvi
 
 For owner names, query the Identity pallet on Polkadot People. Show the display name, or parent and subidentity name, alongside the account address. Some accounts have no public name. A failed lookup should retain any saved name rather than erase it.
 
-<table class="article-editions"><caption>Two ways to serve the same collection</caption><thead><tr><th scope="col">Vercel edition</th><th scope="col">Paseo archive</th></tr></thead><tbody><tr><td>Starts with saved records. Can refresh ownership from Polkadot Hub and look up public names on Polkadot People.</td><td>Uses the saved collection and identity records. Browsing does not require live chain lookups.</td></tr><tr><td colspan="2">Both show the collection snapshot’s block reference and use the recorded hashes to open the artwork.</td></tr></tbody></table>
+<table class="article-editions"><caption>Two ways to serve the same collection</caption><thead><tr><th scope="col">Vercel edition</th><th scope="col">Paseo site</th></tr></thead><tbody><tr><td>Starts with saved records. Can refresh ownership from Polkadot Hub and look up public names on Polkadot People.</td><td>Uses the saved collection and identity records. Browsing does not require live chain lookups.</td></tr><tr><td colspan="2">Both show the collection snapshot’s block reference and use the recorded hashes to open the artwork.</td></tr></tbody></table>
 
 <details class="article-detail"><summary>Chain reads and unavailable data</summary><p>Read <code>Nfts.Item</code> for item IDs and owners, and the corresponding item metadata for IPFS links. An IPFS gateway provides HTTP access to the JSON. Keep a failed read separate from an empty result: an unavailable RPC does not mean the collection is empty.</p><p>A hash on its own can open an artwork preview. It does not prove that an NFT was minted or establish who owns it; those answers come from the collection records.</p></details>

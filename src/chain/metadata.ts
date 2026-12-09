@@ -6,7 +6,7 @@ export async function fetchPublicMetadata(uri: string): Promise<Record<string, u
   if (!/^ipfs:\/\/[a-zA-Z0-9]+$/.test(uri)) throw new Error('Metadata must identify one IPFS block');
   const cid = CID.parse(uri.slice(7));
   if (cid.code !== 0x55 || cid.multihash.code !== 0x12) throw new Error('Metadata requires a raw SHA-256 IPFS CID');
-  const gateways = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'];
+  const gateways = ['https://paseo-bulletin-next-ipfs.polkadot.io/ipfs/', 'https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'];
   let response: Response | undefined;
   let failure: unknown;
   for (let attempt = 0; attempt < 6; attempt++) {

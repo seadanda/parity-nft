@@ -36,7 +36,7 @@ npx tsx scripts/export-catalogue.ts --collection COLLECTION_ID --genesis 0x68d56
 
 Before publishing, check the exported chain and block references, item count and artwork hashes. The exporter rejects incomplete records because a missing hash prevents the viewer from reproducing the artwork.
 
-The chain records ownership and metadata pointers. The referenced JSON and artwork are off-chain content. Live ownership and identity lookups require chain RPC access. Links to IPFS metadata and artwork require an available gateway.
+Polkadot Hub records ownership and metadata pointers. Copies of the original metadata and artwork are stored on Paseo Bulletin under their existing IPFS CIDs. The site opens those files through Bulletin’s IPFS gateway; live ownership and identity lookups use chain RPCs. See [the preservation record](docs/bulletin-preservation.md) for the imported content and verification.
 
 ## Routes and artwork
 
@@ -48,7 +48,7 @@ The original standalone viewer is `public/viewer.html`. Preserve its bytes and t
 
 `vercel.json` configures `npm run build`, the `dist` output directory and static route fallback. The project’s Git integration deploys pushes to `main`. Former API and cron paths return HTTP 410.
 
-For the archive hosted through paseo.li, follow [the package and deployment instructions](docs/paseo-deployment.md). It uses the saved catalogue and identity records without live chain lookups.
+For the archive hosted through paseo.li, follow [the package and deployment instructions](docs/paseo-deployment.md). It opens to the gallery with a compact artwork header and overview; `/#/about` contains the making-of article and diagrams. It uses the saved catalogue and identity records without live chain lookups.
 
 ## Source layout
 

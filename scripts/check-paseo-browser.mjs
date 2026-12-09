@@ -66,10 +66,21 @@ try {
   });
   await page.goto(origin);
   await page.locator('.gallery-card').first().waitFor();
-  assert.equal(await page.locator('h1').textContent(), 'Minted NFTs');
-  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['Gallery', 'Tiers']);
+  assert.equal(await page.locator('h1').textContent(), '10 Years of Parity');
+  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['Gallery', 'About']);
   assert.equal(await page.locator('#hero-art, #refresh').count(), 0);
-  await page.locator('.desktop-nav').getByText('Tiers').click();
+  assert.match(await page.locator('.collection-overview').innerText(), /tenth anniversary/);
+  await page.waitForFunction(() => document.querySelector('.collection-overview-art img')?.naturalWidth > 0);
+  assert((await page.locator('.collection-overview-art img').getAttribute('src')).endsWith('.webp'));
+  await page.locator('.desktop-nav').getByText('About', { exact: true }).click();
+  await page.locator('.about-guide').waitFor();
+  assert.equal(await page.locator('h1').textContent(), 'How I built this');
+  assert(await page.locator('.about-guide .article-diagram').count() >= 3);
+  assert.match(await page.locator('.about-guide').innerText(), /ship quickly/);
+  await page.goto(`${origin}/#/how-it-works`);
+  await page.locator('.about-guide').waitFor();
+  await page.locator('.desktop-nav').getByText('Gallery', { exact: true }).click();
+  await page.getByRole('link', { name: 'Explore the tiers', exact: true }).click();
   for (const rarity of ['Common', 'Uncommon', 'Rare', 'Very Rare', 'Ultra Rare', 'Legendary']) {
     await page.locator(`[data-rarity="${rarity}"]`).click();
     await page.waitForFunction(() => [...document.querySelectorAll('.tier-card img')].every(img => img.complete && img.naturalWidth > 0));
@@ -77,7 +88,7 @@ try {
   }
   for (const route of [`/#/view/${hash}`, `/#/view/${hash.slice(2)}`, `/#/view?hash=${hash}`, `/index.html?hash=${hash}`, `/#/hash-viewer/${hash}`]) {
     await page.goto(`${origin}${route}`);
-    await page.getByText('Listed in the saved collection catalogue.').waitFor();
+    await page.getByText('Recorded owner', { exact: true }).waitFor();
     await page.waitForFunction(() => document.querySelector('iframe')?.contentDocument?.querySelector('#tier-info'));
     const frame = page.frames().find(frame => frame.url().includes('viewer.html'));
     assert(frame);
@@ -98,6 +109,11 @@ try {
     assert.equal(rendered.attributes.tier, catalogue.items[0].tier);
   }
   await page.getByText('Static tier preview', { exact: true }).click();
+  const artworkUrl = new URL(await page.getByRole('link', { name: 'Artwork on Bulletin' }).getAttribute('href'));
+  assert.equal(artworkUrl.origin, 'https://paseo-bulletin-next-ipfs.polkadot.io');
+  assert.equal(artworkUrl.pathname, `/ipfs/${catalogue.items[0].animationUrl.slice(7).split('?')[0]}/`);
+  assert.equal(artworkUrl.searchParams.get('hash'), hash);
+  assert.equal(await page.getByRole('link', { name: 'NFT metadata' }).getAttribute('href'), `https://paseo-bulletin-next-ipfs.polkadot.io/ipfs/${catalogue.items[0].metadataUri.slice(7)}`);
   await page.waitForFunction(() => document.querySelector('.static-preview img')?.naturalWidth > 0);
   const canonical = `https://tenyearsofparity.paseo.li/#/view/${hash}`;
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.copiedLink = value; } } }));
@@ -111,7 +127,7 @@ try {
   assert(viewerFetches > 0);
   assert.deepEqual([...parentRendererFetches].sort(), ['/p5.min.js', '/sketch.js', '/style.css', '/viewer.html']);
   assert.deepEqual(failures, []);
-  console.log('Paseo package passed: gallery root, tiers, legacy hash routes, original renderer, canonical sharing, no missing assets or external requests.');
+  console.log('Paseo package passed: gallery overview, About article, tiers, legacy hash routes, original renderer, canonical sharing, no missing assets or external requests.');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

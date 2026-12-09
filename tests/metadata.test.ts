@@ -9,7 +9,7 @@ describe('public IPFS metadata', () => {
     const cid = CID.createV1(0x55, await sha256.digest(new TextEncoder().encode(text)));
     const fetch = vi.fn().mockResolvedValue(new Response(text)); vi.stubGlobal('fetch', fetch);
     expect(metadataTraits(await fetchPublicMetadata(`ipfs://${cid}`))).toEqual({ hash: 'public-hash' });
-    expect(fetch.mock.calls[0][0]).toBe(`https://gateway.pinata.cloud/ipfs/${cid}`);
+    expect(fetch.mock.calls[0][0]).toBe(`https://paseo-bulletin-next-ipfs.polkadot.io/ipfs/${cid}`);
     fetch.mockResolvedValue(new Response('{}'));
     await expect(fetchPublicMetadata(`ipfs://${cid}`)).rejects.toThrow(/does not match/);
   });
@@ -22,7 +22,7 @@ describe('public IPFS metadata', () => {
     const result = fetchPublicMetadata(`ipfs://${cid}`);
     await vi.runAllTimersAsync();
     await expect(result).resolves.toEqual({});
-    expect(fetch.mock.calls[1][0]).toBe(`https://ipfs.io/ipfs/${cid}`);
+    expect(fetch.mock.calls[1][0]).toBe(`https://gateway.pinata.cloud/ipfs/${cid}`);
   });
   it('rejects arbitrary URLs before issuing a request', async () => {
     const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);

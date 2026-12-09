@@ -42,7 +42,7 @@ const galleryImageSizes =
   "(min-width: 1328px) 302px, (min-width: 1280px) calc((100vw - 120px) / 4), (min-width: 1024px) calc((100vw - 96px) / 3), (min-width: 768px) calc((100vw - 72px) / 2), (min-width: 640px) calc((100vw - 56px) / 2), calc(100vw - 32px)";
 const mediaUrl = (value: string) => {
   if (value.startsWith("ipfs://"))
-    return `https://ipfs.io/ipfs/${value.slice(7)}`;
+    return `https://paseo-bulletin-next-ipfs.polkadot.io/ipfs/${value.slice(7).replace(/^(\w+)\?/, "$1/?")}`;
   try {
     const url = new URL(value, location.href);
     return ["https:", "http:"].includes(url.protocol) ? url.href : "";
@@ -128,7 +128,7 @@ function shell(content: string) {
   disposeHero?.();
   disposeHero = undefined;
   const navigation = archiveOnly
-    ? '<a href="#/gallery">Gallery</a><a href="#/tiers">Tiers</a>'
+    ? '<a href="#/gallery">Gallery</a><a href="#/about">About</a>'
     : '<a href="#/">Home</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
   app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="${archiveOnly ? "10 Years of Parity Gallery" : "10 Years of Parity Home"}"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
   document.querySelector(".menu-toggle")!.addEventListener("click", (event) => {
@@ -220,6 +220,27 @@ function renderHome(showGuide = false) {
     behavior: "instant",
   });
 }
+function renderAbout() {
+  const template = document.createElement("template");
+  template.innerHTML = howItWorksHtml;
+  const article = document.createElement("article");
+  article.className = "home-guide about-guide";
+  const intro = document.createElement("header");
+  intro.className = "article-heading";
+  intro.innerHTML = '<h1>How I built this</h1>';
+  article.append(intro);
+  let section: HTMLElement | undefined;
+  for (const child of [...template.content.children]) {
+    if (child.tagName === "H1") continue;
+    if (child.tagName === "H2") {
+      section = document.createElement("section");
+      section.className = "glass article-section";
+      article.append(section);
+    }
+    (section ?? intro).append(child);
+  }
+  shell(article.outerHTML);
+}
 let rarityTab = "Common";
 function renderTiers() {
   const groups = [
@@ -269,8 +290,9 @@ function renderGallery() {
     ) ?? [];
   const pages = Math.max(1, Math.ceil(items.length / 12));
   page = Math.min(page, pages);
+  const status = ownerStatus || (catalogue ? "" : catalogueError || "Loading the collection…");
   shell(
-    `<section class="intro gallery-heading"><h1><span>Minted NFTs</span></h1><p>Browse the 10 Years of Parity collection. Open a piece to rotate and explore it.</p></section><section aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '<span class="status">Archive edition · saved catalogue</span>' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div><p class="status" role="status">${escape(ownerStatus || (catalogue ? "Ownership is shown from the saved records below. Open a tier preview to view the animated piece." : catalogueError || "Loading the collection…"))}</p>${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid gallery-grid">${items
+    `${archiveOnly ? `<section class="collection-overview"><div class="collection-overview-copy"><p class="eyebrow">An NFT collection on Polkadot Hub</p><h1>10 Years of Parity</h1><p>A glass Parity logo in twelve colour and rarity tiers, made for Parity’s tenth anniversary. The drop has closed. Open a piece below to rotate and explore it.</p><div class="collection-overview-links"><a href="#/about">How I built this</a><a href="#/tiers">Explore the tiers</a></div></div><a class="collection-overview-art" href="#/tiers"><img src="${tierThumbnail("Obelisk Ultra", 512)}" width="512" height="512" alt="Obelisk Ultra tier preview"></a></section>` : '<section class="intro gallery-heading"><h1>Collection</h1><p>Open a piece to rotate and explore it.</p></section>'}<section aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div>${status ? `<p class="status" role="status">${escape(status)}</p>` : ""}${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid gallery-grid">${items
       .slice((page - 1) * 12, page * 12)
       .map(
         (item) =>
@@ -388,7 +410,8 @@ function renderView(hash: string) {
       hash.toLowerCase().replace(/^0x/, ""),
   );
   const tier = item?.tier ?? calculateTierFromHash(hash).name;
-  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1><p class="status">${item ? "Listed in the saved collection catalogue." : catalogue ? "This hash is not in the collection records. You are viewing an artwork preview." : catalogueError ? "Could not load the collection records. This artwork preview has not been matched to an NFT." : "Checking whether this artwork belongs to the collection…"}</p></div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" data-hash="${hash}" ${archiveOnly ? '' : `src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}"`} allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. A still preview is available below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">NFT metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Artwork on IPFS ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Owner in saved catalogue</dt><dd>${ownerMarkup(item.owner, true)}</dd>` : ""}</dl>${provenance()}</div>`;
+  const status = item ? "" : catalogue ? "This hash is not in the collection records. You are viewing an artwork preview." : catalogueError ? "Could not load the collection records. This artwork preview has not been matched to an NFT." : "Checking whether this artwork belongs to the collection…";
+  const content = `<div class="view-heading"><a href="#/gallery">← Collection</a><p class="eyebrow">${item ? `${escape(item.rarity)} · #${item.id}` : "Artwork preview"}</p><h1>${escape(tier)}</h1>${status ? `<p class="status">${status}</p>` : ""}</div><div class="viewer"><iframe title="Animated ${escape(tier)} artwork" data-hash="${hash}" ${archiveOnly ? '' : `src="${new URL("viewer.html", assetBase).href}?hash=${encodeURIComponent(hash)}"`} allow="fullscreen" sandbox="allow-scripts allow-same-origin"></iframe></div><div id="view-data"><p class="hint">Drag to rotate · scroll to zoom. A still preview is available below.</p><details class="static-preview"><summary>Static tier preview</summary><img src="${tierImage(tier)}" alt="${escape(tier)} tier preview"></details><div class="actions"><button id="copy">Copy link</button>${item?.metadataUri ? `<a class="button" href="${escape(mediaUrl(item.metadataUri))}" target="_blank" rel="noopener noreferrer">NFT metadata ↗</a>` : ""}${item?.animationUrl ? `<a class="button" href="${escape(mediaUrl(item.animationUrl))}" target="_blank" rel="noopener noreferrer">Artwork on Bulletin ↗</a>` : ""}</div><dl><dt>Artwork hash</dt><dd>${escape(hash)}</dd>${item ? `<dt>Recorded owner</dt><dd>${ownerMarkup(item.owner, true)}</dd>` : ""}</dl>${provenance()}</div>`;
   const activeFrame =
     document.querySelector<HTMLIFrameElement>(".viewer iframe");
   if (
@@ -451,6 +474,10 @@ function render() {
     );
     return;
   }
+  if (archiveOnly && (path.endsWith("/about") || path.endsWith("/how-it-works"))) {
+    renderAbout();
+    return;
+  }
   if (!archiveOnly && path.endsWith("/how-it-works")) {
     renderHome(true);
     return;
@@ -466,17 +493,20 @@ function render() {
   renderGallery();
 }
 window.addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#/")) render();
+  if (location.hash.startsWith("#/")) {
+    if (archiveOnly) window.scrollTo({ top: 0, behavior: "instant" });
+    render();
+  }
 });
 render();
 loadCatalogue(new URL("catalogue.json", assetBase).href)
   .then((value) => {
     catalogue = value;
-    if (!document.querySelector("#hero-art")) render();
+    if (!document.querySelector("#hero-art, .about-guide")) render();
   })
   .catch(() => {
     catalogueError = "Could not load the collection. Please try again later.";
-    if (!document.querySelector("#hero-art")) render();
+    if (!document.querySelector("#hero-art, .about-guide")) render();
   });
 
 loadIdentitySnapshot(new URL("identities.json", assetBase).href)
