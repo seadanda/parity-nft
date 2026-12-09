@@ -1,0 +1,67 @@
+name: Preserve Bulletin assets
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Renew missing registrations and refresh the dedicated account's authorization
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bulletin-preservation
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out collection inventory
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check out the verified publishing tool
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: paritytech/polkadot-app-deploy
+          ref: 015834c3cc8951d3765a9e925850a3d7cf525aaf
+          path: .bulletin-cli
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: .bulletin-cli/package-lock.json
+      - name: Install and build the pinned tool
+        working-directory: .bulletin-cli
+        run: |
+          npm ci
+          npm run build
+      - name: Check and maintain renewals
+        env:
+          BULLETIN_CLI_DIR: ${{ github.workspace }}/.bulletin-cli
+          BULLETIN_RENEWAL_SEED: ${{ secrets.BULLETIN_RENEWAL_SEED }}
+          BULLETIN_RENEWAL_ADDRESS: ${{ vars.BULLETIN_RENEWAL_ADDRESS }}
+          BULLETIN_RENEWAL_RECEIPT: ${{ runner.temp }}/bulletin-renewal-receipt.json
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          if [ "$APPLY" = "true" ]; then
+            node scripts/maintain-bulletin.mjs --apply
+          else
+            node scripts/maintain-bulletin.mjs
+          fi
+      - name: Save the finalized-state receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bulletin-renewal-receipt-${{ github.run_id }}
+          path: ${{ runner.temp }}/bulletin-renewal-receipt.json
+          if-no-files-found: warn
+          retention-days: 90
