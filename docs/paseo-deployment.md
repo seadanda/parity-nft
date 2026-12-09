@@ -8,11 +8,11 @@ The Paseo archive contains the artwork, viewer and saved collection records. It 
 npm run build:paseo
 ```
 
-The script writes `paseo-package/app/`, an inventory and SHA-256 checksums. It opens to the gallery with the collection title, a short overview and a compact WebP preview. The About tab contains the making-of article and diagrams; tier pages remain accessible from the overview. The package includes collection and identity records, the original artwork renderer, fonts, logo and 24 WebP tier previews. The separate animated hero and full-size PNG previews remain in the source tree. The compact header reuses an existing 24 KB preview, so restoring the overview and article adds no image files to the package. The script checks that the renderer’s bytes match `public/`. Repeating it against identical build files produces identical package files. Use the SHA-256 checksums to check the package’s files. The publishing tool calculates the Bulletin CIDs separately.
+The script writes `paseo-package/app/`, an inventory and SHA-256 checksums. It opens to the gallery with the collection title, a short overview and the original rotating hero in a compact header. The About tab contains the making-of article and diagrams; Tiers has its own navigation tab. The package includes collection and identity records, the original artwork renderer, fonts, logo and 24 WebP tier previews. The package also includes the hero’s model, environment map and rendering modules. Full-size PNG previews remain in the source tree. The script checks that the renderer’s bytes match `public/`. Repeating it against identical build files produces identical package files. Use the SHA-256 checksums to check the package’s files. The publishing tool calculates the Bulletin CIDs separately.
 
-Serve `paseo-package/app/` with a static HTTP server. Check the gallery overview, `/#/about`, `/#/tiers` and a recorded item's `/#/view/HASH` route. Confirm that the article's diagrams and the catalogue's block reference are visible, ownership refresh is absent and the animation matches the existing viewer. Use hash routes on hosts without path rewrites. Copy link uses the canonical `https://tenyearsofparity.paseo.li/#/view/HASH` address, and exposes a selectable link when the sandbox blocks clipboard access. Run `node scripts/check-paseo-browser.mjs` to check the packaged overview, About page, tiers, legacy routes, renderer and sharing without chain requests.
+Serve `paseo-package/app/` with a static HTTP server. Check the gallery overview, `/#/about`, `/#/tiers` and a recorded item's `/#/view/HASH` route. Confirm that the article's diagrams and the catalogue's block reference are visible, ownership refresh is absent and the animation matches the existing viewer. Use hash routes on hosts without path rewrites. Copy link uses the canonical `https://tenyearsofparity.paseo.li/#/view/HASH` address, and exposes a selectable link when the sandbox blocks clipboard access. Run `node scripts/check-paseo-browser.mjs` to check the rotating hero, navigation, overview, About page, tiers, legacy routes, renderer and sharing without chain requests.
 
-Paseo serves an app launcher for document navigations inside its sandbox, and nested frames cannot access the parent app's archive files. The archive fetches the original HTML, CSS and scripts in the parent, supplies the CSS and scripts through Blob URLs, then writes the HTML into a blank iframe with the original hash query parameter. Only the runtime HTML references change; the four stored renderer files remain byte-for-byte identical. The browser check blocks child requests for archive files and verifies loaded styles, WebGL and the renderer's completed image, hash and tier.
+Paseo serves an app launcher for document navigations inside its sandbox, and nested frames cannot access the parent app's archive files. The archive fetches the original HTML, CSS and scripts in the parent, supplies the CSS and scripts through Blob URLs, then writes the HTML into a blank iframe with the original hash query parameter. Only the runtime HTML references change; the four stored renderer files remain byte-for-byte identical. The hero uses the same parent-fetch approach, with its module imports, model and environment map supplied through Blob URLs. The browser check blocks child requests for archive files and verifies hero rotation, renderer output and navigation. Filtering and pagination preserve the existing hero iframe.
 
 ## Name, account and publishing tool
 
@@ -48,18 +48,18 @@ Version 0.24.0 also omits the phone-signer flag from its manifest batch submissi
 
 ## Deployment, 9 December 2026
 
-The archive contains 38 files totalling 10,645,755 bytes before the publisher adds its deployment manifest. All chunks and the storage root were verified at finalized chain state. Both names' owners and contenthashes, the root manifest and the executable record were read back after publication. The public gallery overview, About article and artwork links loaded successfully, including the animated Bronze piece with mint ID `65EBFE29`. The artwork and metadata links use the Bulletin gateway; the [original-file preservation record](bulletin-preservation.md) documents their separate import. Cached sessions may show a “New version available” notice; its Reload button loads the updated archive.
+The archive contains 48 files totalling 19,370,054 bytes before the publisher adds its deployment manifest. All chunks and the storage root were verified at finalized chain state. Both names' owners and contenthashes, the root manifest and the executable record were read back after publication. The public gallery shows the original rotating hero, and the Tiers tab works in the mobile navigation. Browser checks cover rotation, filtering, pagination, the About article and the original artwork renderer. The previous archive’s live check also verified the animated Bronze piece with mint ID `65EBFE29` and its artwork links. The artwork and metadata links use the Bulletin gateway; the [original-file preservation record](bulletin-preservation.md) documents their separate import. Cached sessions may show a “New version available” notice; its Reload button loads the updated archive.
 
 | Record | Value |
 | --- | --- |
 | Names | `tenyearsofparity.paseo`, `app.tenyearsofparity.paseo` |
 | Owner of both names | `0x5834d7ea3409dd4123e3abae2a1d1df8bc28ac6a` |
-| Bulletin storage CID | `bafybeigvf2txcrrdhb7g5xx33ybcsvp7rueweaozgg55qlhhyuqqjdf5r4` |
-| Inner IPFS root | `bafybeiccwmhhq2udl2xh6if2ddrizimhq64avedj2fz5ksfrumofz24wme` |
+| Bulletin storage CID | `bafybeidc24eclsq6pjlumzt2ixyzcnhi34c6m5tocllzthfttpd3raam74` |
+| Inner IPFS root | `bafybeihj7cxaohsqnreus3eeehzydsuueefwggi2tb4jkegiwp76m7lcxe` |
 | Icon CID | `bafk2bzaceb6g67gknbuyau6ipjafgm2g3qaz2erbbrfpjbkhpumrkg4e7zsse` |
-| Bulletin block | `3104770` |
-| Bulletin transaction | `0x5a13ae3e8d52fba5b904c2fd9466c0a9a1b75238baa4ae71d0feb51021b2cfdb` |
-| App contenthash transaction | `0x1ceb077c350701a70127644af08e2bfea291b2e82e81cd0a267dbd6db2a4aba5` |
-| Root contenthash transaction | `0x7a4a98f3cb1e10039ab1c2dc8295cb5f5dbfa7def492bed5bd5cdd8f22e8a15a` |
+| Bulletin block | `3104855` |
+| Bulletin transaction | `0xa292a9b1e6cb0e5dbab10381f110460e9ed06c39f516c2da72c66854d52d93ff` |
+| App contenthash transaction | `0x44d11f51d50f79853205062db08100ba60d80d29359274fde3cfafaab4a2899b` |
+| Root contenthash transaction | `0xdadf2a5be540f3d26bbbe86185fc6e498b107695fa7ae77c62a00cdf0de58f34` |
 
 Bulletin upload accounts need storage authorization; DotNS accounts need the permissions and funds required by the chosen environment. If an upload fails for lack of authorization, ask the environment operator to check the storage account’s quota. See the [environment setup guide](https://github.com/paritytech/polkadot-app-deploy/blob/main/DEPLOYMENT.md).

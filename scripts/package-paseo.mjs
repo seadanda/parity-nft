@@ -18,7 +18,8 @@ const scripts = await Promise.all(assetNames.filter(name => name.endsWith('.js')
 if (!scripts.some(script => script.includes('https://tenyearsofparity.paseo.li/'))) throw new Error('Build with VITE_ARCHIVE_ONLY=true before packaging');
 if (source === destination || source.startsWith(`${destination}${path.sep}`)) throw new Error('Build source must be outside paseo-package');
 
-const renderer = ['viewer.html', 'style.css', 'p5.min.js', 'sketch.js'];
+const hero = ['hero-viewer.html', 'hero-scene.js', 'logo3d-joined_uv.glb', 'royal_esplanade_2k.hdr', 'hero-lib/LICENSE', 'hero-lib/build/three.core.js', 'hero-lib/build/three.module.js', 'hero-lib/examples/jsm/utils/BufferGeometryUtils.js', 'hero-lib/examples/jsm/loaders/GLTFLoader.js', 'hero-lib/examples/jsm/loaders/HDRLoader.js'];
+const renderer = ['viewer.html', 'style.css', 'p5.min.js', 'sketch.js', ...hero];
 for (const file of renderer) {
   const [built, original] = await Promise.all([readFile(path.join(source, file)), readFile(path.join('public', file))]);
   if (!built.equals(original)) throw new Error(`Artwork bytes changed: ${file}`);

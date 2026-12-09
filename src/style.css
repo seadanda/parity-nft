@@ -379,7 +379,8 @@ main:has(.home-overview) {
   color: var(--text-body);
 }
 .collection-overview-art { display: block; }
-.collection-overview-art img { display: block; width: 100%; height: auto; }
+.collection-overview-art #hero-art { width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; }
+.collection-overview-art iframe { transform: scale(1.5); }
 .collection-overview-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; }
 .collection-overview-links a { color: var(--link); text-underline-offset: 4px; }
 .about-guide { max-width: 1000px; margin: 0 auto; }

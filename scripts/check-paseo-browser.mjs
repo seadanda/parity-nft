@@ -12,7 +12,7 @@ const hash = catalogue.items[0].hash;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = createServer(async (request, response) => {
   let name = new URL(request.url, 'http://localhost').pathname;
-  if (name === '/viewer.html') {
+  if (name === '/viewer.html' || name === '/hero-viewer.html') {
     if (request.headers['sec-fetch-mode'] === 'navigate') {
       viewerNavigations++;
       response.setHeader('Content-Type', 'text/html');
@@ -46,6 +46,10 @@ try {
   await page.route('**/*', route => {
     const request = route.request();
     const url = request.url();
+    if (url.startsWith(origin) && request.frame() !== page.mainFrame()) {
+      failures.push(`Child archive request: ${url}`);
+      return route.fulfill({ status: 404, body: 'Archive resources are available only in the app frame' });
+    }
     if (url.startsWith(origin) && ['/viewer.html', '/style.css', '/p5.min.js', '/sketch.js'].includes(new URL(url).pathname)) {
       if (request.frame() !== page.mainFrame()) {
         failures.push(`Child archive request: ${url}`);
@@ -67,20 +71,39 @@ try {
   await page.goto(origin);
   await page.locator('.gallery-card').first().waitFor();
   assert.equal(await page.locator('h1').textContent(), '10 Years of Parity');
-  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['Gallery', 'About']);
-  assert.equal(await page.locator('#hero-art, #refresh').count(), 0);
+  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['Gallery', 'Tiers', 'About']);
+  assert.deepEqual(await page.locator('#mobile-nav a').allTextContents(), ['Gallery', 'Tiers', 'About']);
+  assert.equal(await page.locator('#refresh').count(), 0);
+  assert.equal(await page.locator('#hero-art iframe').count(), 1);
   assert.match(await page.locator('.collection-overview').innerText(), /tenth anniversary/);
-  await page.waitForFunction(() => document.querySelector('.collection-overview-art img')?.naturalWidth > 0);
-  assert((await page.locator('.collection-overview-art img').getAttribute('src')).endsWith('.webp'));
+  await page.waitForFunction(() => document.querySelector('#hero-art iframe')?.contentDocument?.body.dataset.ready === 'true');
+  const hero = page.frameLocator('#hero-art iframe');
+  const firstRotation = await hero.locator('canvas').screenshot();
+  await hero.locator('canvas').evaluate(() => new Promise(resolve => {
+    let frames = 0;
+    const step = () => ++frames >= 30 ? resolve() : requestAnimationFrame(step);
+    requestAnimationFrame(step);
+  }));
+  assert(!firstRotation.equals(await hero.locator('canvas').screenshot()), 'The hero must rotate rather than display a still');
+  const heroElement = await page.locator('#hero-art iframe').elementHandle();
+  await page.locator('#tier').selectOption('Bronze');
+  assert(await heroElement.evaluate(element => element.isConnected), 'Filtering must preserve the rotating hero');
+  await page.locator('#tier').selectOption('');
+  await page.locator('#next').click();
+  assert(await heroElement.evaluate(element => element.isConnected), 'Pagination must preserve the rotating hero');
+  await page.locator('#prev').click();
   await page.locator('.desktop-nav').getByText('About', { exact: true }).click();
   await page.locator('.about-guide').waitFor();
+  assert.equal(await page.locator('#hero-art iframe').count(), 0);
   assert.equal(await page.locator('h1').textContent(), 'How I built this');
   assert(await page.locator('.about-guide .article-diagram').count() >= 3);
   assert.match(await page.locator('.about-guide').innerText(), /ship quickly/);
   await page.goto(`${origin}/#/how-it-works`);
   await page.locator('.about-guide').waitFor();
   await page.locator('.desktop-nav').getByText('Gallery', { exact: true }).click();
-  await page.getByRole('link', { name: 'Explore the tiers', exact: true }).click();
+  await page.locator('.desktop-nav').getByText('Tiers', { exact: true }).click();
+  await page.locator('.tier-card').first().waitFor();
+  assert.equal(await page.locator('#hero-art iframe').count(), 0);
   for (const rarity of ['Common', 'Uncommon', 'Rare', 'Very Rare', 'Ultra Rare', 'Legendary']) {
     await page.locator(`[data-rarity="${rarity}"]`).click();
     await page.waitForFunction(() => [...document.querySelectorAll('.tier-card img')].every(img => img.complete && img.naturalWidth > 0));

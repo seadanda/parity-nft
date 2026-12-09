@@ -128,7 +128,7 @@ function shell(content: string) {
   disposeHero?.();
   disposeHero = undefined;
   const navigation = archiveOnly
-    ? '<a href="#/gallery">Gallery</a><a href="#/about">About</a>'
+    ? '<a href="#/gallery">Gallery</a><a href="#/tiers">Tiers</a><a href="#/about">About</a>'
     : '<a href="#/">Home</a><a href="#/tiers">Tiers</a><a href="#/gallery">Gallery</a>';
   app.innerHTML = `<a class="skip" href="#main">Skip to main content</a><canvas id="stars" aria-hidden="true"></canvas><header class="site-header glass"><div class="header-inner"><a class="brand" href="#/" aria-label="${archiveOnly ? "10 Years of Parity Gallery" : "10 Years of Parity Home"}"><img src="${new URL("parity-10-years-logo.png", assetBase).href}" width="120" height="40" alt="10 Years of Parity Anniversary Logo"></a><nav class="desktop-nav" aria-label="Main navigation">${navigation}</nav><button class="menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div><nav id="mobile-nav" aria-label="Mobile navigation" hidden>${navigation}</nav></header><main id="main">${content}</main><footer class="glass"><a href="https://github.com/seadanda/parity-nft" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7.5 0C4.6-.3 3.4.1 3.4.1a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22" transform="translate(2 1) scale(.9)"/></svg>Code</a></footer>`;
   document.querySelector(".menu-toggle")!.addEventListener("click", (event) => {
@@ -137,7 +137,7 @@ function shell(content: string) {
     button.setAttribute("aria-expanded", String(open));
     document.querySelector<HTMLElement>("#mobile-nav")!.hidden = !open;
   });
-  app.querySelectorAll<HTMLAnchorElement>('a[href="#/"], a[href="#/how-it-works"]').forEach((link) => {
+  app.querySelectorAll<HTMLAnchorElement>('nav a, .brand, a[href="#/how-it-works"]').forEach((link) => {
     link.addEventListener("click", () => {
       document.querySelector<HTMLElement>("#mobile-nav")!.hidden = true;
       document.querySelector(".menu-toggle")!.setAttribute("aria-expanded", "false");
@@ -291,8 +291,8 @@ function renderGallery() {
   const pages = Math.max(1, Math.ceil(items.length / 12));
   page = Math.min(page, pages);
   const status = ownerStatus || (catalogue ? "" : catalogueError || "Loading the collection…");
-  shell(
-    `${archiveOnly ? `<section class="collection-overview"><div class="collection-overview-copy"><p class="eyebrow">An NFT collection on Polkadot Hub</p><h1>10 Years of Parity</h1><p>A glass Parity logo in twelve colour and rarity tiers, made for Parity’s tenth anniversary. The drop has closed. Open a piece below to rotate and explore it.</p><div class="collection-overview-links"><a href="#/about">How I built this</a><a href="#/tiers">Explore the tiers</a></div></div><a class="collection-overview-art" href="#/tiers"><img src="${tierThumbnail("Obelisk Ultra", 512)}" width="512" height="512" alt="Obelisk Ultra tier preview"></a></section>` : '<section class="intro gallery-heading"><h1>Collection</h1><p>Open a piece to rotate and explore it.</p></section>'}<section aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div>${status ? `<p class="status" role="status">${escape(status)}</p>` : ""}${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid gallery-grid">${items
+  const content =
+    `${archiveOnly ? `<section class="collection-overview"><div class="collection-overview-copy"><p class="eyebrow">An NFT collection on Polkadot Hub</p><h1>10 Years of Parity</h1><p>A glass Parity logo in twelve colour and rarity tiers, made for Parity’s tenth anniversary. The drop has closed. Open a piece below to rotate and explore it.</p><div class="collection-overview-links"><a href="#/about">How I built this</a><a href="#/tiers">Explore the tiers</a></div></div><div class="collection-overview-art"><div id="hero-art" aria-label="Animated glass Parity logo"></div></div></section>` : '<section class="intro gallery-heading"><h1>Collection</h1><p>Open a piece to rotate and explore it.</p></section>'}<section id="collection-results" aria-label="Collection"><div class="toolbar"><label>Find a piece<input id="search" type="search" placeholder="Item number, hash or owner address" value="${escape(query)}"></label><label>Tier<select id="tier"><option value="">All tiers</option>${TIERS.map((t) => `<option ${tierFilter === t.name ? "selected" : ""}>${t.name}</option>`).join("")}</select></label>${archiveOnly ? '' : `<button id="refresh" ${!catalogue || refreshing ? "disabled" : ""}>${refreshing ? "Checking owners…" : "Refresh owners"}</button>`}</div>${status ? `<p class="status" role="status">${escape(status)}</p>` : ""}${catalogue ? `<p class="count">${items.length} pieces${query || tierFilter ? " match your search" : ""}</p>` : ""}<div class="grid gallery-grid">${items
       .slice((page - 1) * 12, page * 12)
       .map(
         (item) =>
@@ -300,8 +300,17 @@ function renderGallery() {
       )
       .join(
         "",
-      )}</div>${catalogue && !items.length ? '<p class="empty">No pieces match this search.</p>' : ""}<div class="pagination"><button id="prev" ${page <= 1 ? "disabled" : ""}>Previous</button><span>Page ${page} of ${pages}</span><button id="next" ${page >= pages ? "disabled" : ""}>Next</button></div>${provenance()}</section>`,
-  );
+      )}</div>${catalogue && !items.length ? '<p class="empty">No pieces match this search.</p>' : ""}<div class="pagination"><button id="prev" ${page <= 1 ? "disabled" : ""}>Previous</button><span>Page ${page} of ${pages}</span><button id="next" ${page >= pages ? "disabled" : ""}>Next</button></div>${provenance()}</section>`;
+  const results = document.querySelector("#collection-results");
+  if (archiveOnly && results) {
+    const template = document.createElement("template");
+    template.innerHTML = content;
+    results.replaceWith(template.content.querySelector("#collection-results")!);
+    requestVisibleIdentities();
+  } else {
+    shell(content);
+    if (archiveOnly) disposeHero = mountHero(document.querySelector<HTMLElement>("#hero-art")!);
+  }
   document
     .querySelector<HTMLInputElement>("#search")
     ?.addEventListener("change", (e) => {
@@ -502,11 +511,11 @@ render();
 loadCatalogue(new URL("catalogue.json", assetBase).href)
   .then((value) => {
     catalogue = value;
-    if (!document.querySelector("#hero-art, .about-guide")) render();
+    if (!document.querySelector(".home-overview, .about-guide")) render();
   })
   .catch(() => {
     catalogueError = "Could not load the collection. Please try again later.";
-    if (!document.querySelector("#hero-art, .about-guide")) render();
+    if (!document.querySelector(".home-overview, .about-guide")) render();
   });
 
 loadIdentitySnapshot(new URL("identities.json", assetBase).href)
