@@ -323,23 +323,49 @@ function renderGallery() {
 let archiveViewer: Promise<string> | undefined;
 async function mountArchiveViewer(frame: HTMLIFrameElement, hash: string) {
   try {
-    archiveViewer ??= fetch(new URL("viewer.html", assetBase)).then((response) => {
-      if (!response.ok) throw new Error("Could not load the artwork viewer");
-      return response.text();
+    archiveViewer ??= (async () => {
+      const files = ["viewer.html", "style.css", "p5.min.js", "sketch.js"];
+      const responses = await Promise.all(files.map(async (name) => {
+        const response = await fetch(new URL(name, assetBase));
+        if (!response.ok) throw new Error(`Could not load ${name}`);
+        return response.arrayBuffer();
+      }));
+      let html = new TextDecoder().decode(responses[0]);
+      const urls: string[] = [];
+      try {
+        for (let index = 1; index < files.length; index++) {
+          const url = URL.createObjectURL(new Blob([responses[index]], {
+            type: index === 1 ? "text/css" : "text/javascript",
+          }));
+          urls.push(url);
+          const reference = index === 1 ? 'href="./style.css"' :
+            `src="${index === 2 ? "./" : ""}${files[index]}"`;
+          if (!html.includes(reference)) throw new Error(`Missing ${files[index]} reference`);
+          html = html.replace(reference, `${index === 1 ? "href" : "src"}="${url}"`);
+        }
+        // Only the parent has access to archive assets. Keep one shared set of
+        // blob URLs for this page; the browser releases them when it unloads.
+        return html;
+      } catch (error) {
+        urls.forEach(url => URL.revokeObjectURL(url));
+        throw error;
+      }
+    })().catch(error => {
+      archiveViewer = undefined;
+      throw error;
     });
     const html = await archiveViewer;
     if (!frame.isConnected) return;
     const viewerUrl = new URL("viewer.html", assetBase);
     viewerUrl.searchParams.set("hash", hash);
     // Sandbox document navigations start a new app shell. Writing the fetched
-    // document preserves its relative assets and hash without a navigation.
+    // document preserves its hash without a navigation.
     const document = frame.contentDocument!;
     document.open();
     frame.contentWindow!.history.replaceState(null, "", viewerUrl);
     document.write(html);
     document.close();
   } catch {
-    archiveViewer = undefined;
     if (frame.isConnected) {
       const message = document.createElement("p");
       message.setAttribute("role", "status");

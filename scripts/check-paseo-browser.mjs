@@ -38,12 +38,22 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   const failures = [];
+  const parentRendererFetches = new Set();
   page.on('response', response => { if (response.status() >= 400) failures.push(response.url()); });
   page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') failures.push(request.url()); });
   page.on('websocket', socket => failures.push(`WebSocket: ${socket.url()}`));
   page.on('pageerror', error => failures.push(error.message));
   await page.route('**/*', route => {
-    const url = route.request().url();
+    const request = route.request();
+    const url = request.url();
+    if (url.startsWith(origin) && ['/viewer.html', '/style.css', '/p5.min.js', '/sketch.js'].includes(new URL(url).pathname)) {
+      if (request.frame() !== page.mainFrame()) {
+        failures.push(`Child archive request: ${url}`);
+        return route.fulfill({ status: 404, body: 'Archive resources are available only in the app frame' });
+      }
+      assert.equal(request.resourceType(), 'fetch');
+      parentRendererFetches.add(new URL(url).pathname);
+    }
     if (url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
     failures.push(`External request: ${url}`);
     return route.abort();
@@ -74,6 +84,8 @@ try {
     assert.equal(new URL(frame.url()).searchParams.get('hash'), hash);
     await frame.waitForFunction(() => document.querySelector('#tier-info')?.textContent.includes('Current NFT tier:'));
     assert(await frame.locator('#container canvas').count());
+    assert.deepEqual(await frame.locator('script[src], link[rel="stylesheet"]').evaluateAll(elements => elements.map(element => (element.src ?? element.href).startsWith('blob:'))), [true, true, true]);
+    assert.equal(await frame.locator('.skip-link').evaluate(element => getComputedStyle(element).position), 'absolute');
     assert(await frame.evaluate(() => {
       const canvas = document.querySelector('#container canvas');
       const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
@@ -97,6 +109,7 @@ try {
   assert.equal(await page.locator('#share-link').evaluate(input => input.selectionEnd - input.selectionStart), canonical.length);
   assert.equal(viewerNavigations, 0);
   assert(viewerFetches > 0);
+  assert.deepEqual([...parentRendererFetches].sort(), ['/p5.min.js', '/sketch.js', '/style.css', '/viewer.html']);
   assert.deepEqual(failures, []);
   console.log('Paseo package passed: gallery root, tiers, legacy hash routes, original renderer, canonical sharing, no missing assets or external requests.');
 } finally {
