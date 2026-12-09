@@ -48,18 +48,18 @@ Version 0.24.0 also omits the phone-signer flag from its manifest batch submissi
 
 ## Deployment, 9 December 2026
 
-The archive contains 38 files totalling 10,631,556 bytes before the publisher adds its deployment manifest. All chunks and the storage root were verified at finalized chain state. Both names' owners and contenthashes, the root manifest and the executable record were read back after publication. The public gallery and a direct artwork link loaded successfully, including the animated Bronze piece with mint ID `65EBFE29`.
+The archive contains 38 files totalling 10,645,755 bytes before the publisher adds its deployment manifest. All chunks and the storage root were verified at finalized chain state. Both names' owners and contenthashes, the root manifest and the executable record were read back after publication. The public gallery overview, About article and artwork links loaded successfully, including the animated Bronze piece with mint ID `65EBFE29`. The artwork and metadata links use the Bulletin gateway; the [original-file preservation record](bulletin-preservation.md) documents their separate import. Cached sessions may show a “New version available” notice; its Reload button loads the updated archive.
 
 | Record | Value |
 | --- | --- |
 | Names | `tenyearsofparity.paseo`, `app.tenyearsofparity.paseo` |
 | Owner of both names | `0x5834d7ea3409dd4123e3abae2a1d1df8bc28ac6a` |
-| Bulletin storage CID | `bafybeigaqidibz36rhbddxufztz3mjszdpmkgqihi4pkvpfdzvhhf5jyli` |
-| Inner IPFS root | `bafybeichflpc7ufhdvu7gxautl7fivgsg6kk5flizirdmdazvtid765dxu` |
+| Bulletin storage CID | `bafybeigvf2txcrrdhb7g5xx33ybcsvp7rueweaozgg55qlhhyuqqjdf5r4` |
+| Inner IPFS root | `bafybeiccwmhhq2udl2xh6if2ddrizimhq64avedj2fz5ksfrumofz24wme` |
 | Icon CID | `bafk2bzaceb6g67gknbuyau6ipjafgm2g3qaz2erbbrfpjbkhpumrkg4e7zsse` |
-| Bulletin block | `3104523` |
-| Bulletin transaction | `0x29897a7418abb1dc4f4cc712cd979602df61f1416934145749ea6863607fdd54` |
-| App contenthash transaction | `0x85eecba53ec8009c3a674843bc89225e9edf3c13b7b4eeed04300506a773a585` |
-| Root contenthash transaction | `0x394494205a92abbd161e3569e5936c762e4333d9c26a20b18f822ac80e5bea62` |
+| Bulletin block | `3104770` |
+| Bulletin transaction | `0x5a13ae3e8d52fba5b904c2fd9466c0a9a1b75238baa4ae71d0feb51021b2cfdb` |
+| App contenthash transaction | `0x1ceb077c350701a70127644af08e2bfea291b2e82e81cd0a267dbd6db2a4aba5` |
+| Root contenthash transaction | `0x7a4a98f3cb1e10039ab1c2dc8295cb5f5dbfa7def492bed5bd5cdd8f22e8a15a` |
 
 Bulletin upload accounts need storage authorization; DotNS accounts need the permissions and funds required by the chosen environment. If an upload fails for lack of authorization, ask the environment operator to check the storage account’s quota. See the [environment setup guide](https://github.com/paritytech/polkadot-app-deploy/blob/main/DEPLOYMENT.md).
