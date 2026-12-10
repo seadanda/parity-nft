@@ -24,9 +24,9 @@ The interface uses a black starfield, translucent panels and Polkadot pink with 
 
 ## Public data and chain reads
 
-`public/catalogue.json` contains NFT records exported at a finalized block, identified by the chain genesis hash, collection ID, block hash and block number. The Vercel edition can use PAPI to refresh owners from the chain. The Paseo archive shows the saved records. The interface identifies the snapshot or live block that supplied the owner details.
+`public/catalogue.json` contains NFT records exported at a finalized block, identified by the chain genesis hash, collection ID, block hash and block number. The legacy web build can use PAPI to refresh owners from the chain. The Paseo archive shows the saved records. The interface identifies the snapshot or live block that supplied the owner details.
 
-Owner names come from public identities on Polkadot People. The viewer shows the account’s display name above its address when one is set, including names inherited from a parent identity. `public/identities.json` records a finalized snapshot; the Vercel edition also looks up visible owners directly on People. Unavailable reads retain the saved name. Run `npm run export:identities` after exporting the catalogue to update that snapshot.
+Owner names come from public identities on Polkadot People. The viewer shows the account’s display name above its address when one is set, including names inherited from a parent identity. `public/identities.json` records a finalized snapshot; the legacy web build also looks up visible owners directly on People. Unavailable reads retain the saved name. Run `npm run export:identities` after exporting the catalogue to update that snapshot.
 
 To export the collection, provide its ID and chain genesis hash:
 
@@ -46,9 +46,9 @@ The original standalone viewer is `public/viewer.html`. Preserve its bytes and t
 
 ## Hosting
 
-`vercel.json` configures `npm run build`, the `dist` output directory and static route fallback. The project’s Git integration deploys pushes to `main`. Former API and cron paths return HTTP 410.
+The view-only Paseo site replaces the original Vercel minting application. The existing domain will point to Paseo, and the Vercel instance will be removed.
 
-Vercel is temporary. The planned permanent home is a Polkadot `.dot.li` site once that hosting is usable, with live ownership and identity reads through the host’s chain client. The site will remain view-only, and the Vercel deployment will be retired after the move.
+A later Polkadot `.dot.li` version can add live ownership and identity reads through the host’s chain client.
 
 For the archive hosted through paseo.li, follow [the package and deployment instructions](docs/paseo-deployment.md). It opens to the gallery with a compact rotating hero and overview; `/#/about` contains the making-of article and diagrams. It uses the saved catalogue and identity records without live chain lookups.
 

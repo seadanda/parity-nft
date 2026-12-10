@@ -68,7 +68,7 @@ The drop used an email allowlist. The application checked eligibility, verified 
   </ol>
 </figure>
 
-I chose the frontend stack and built a backend for email authentication to ship quickly. I used IPFS pinning because Bulletin did not yet exist. Using Polkadot Hub and its tooling was an educational exercise: I wanted to establish practices that others could reuse.
+I built the minting application in October 2025, when the Polkadot application platform was not ready to host the full application. Vercel hosted the frontend and backend, including email authentication, while Polkadot Hub handled NFT issuance and ownership. I chose that stack to ship quickly. Bulletin was not available for this application at the time, so I used IPFS pinning through Pinata. Using Polkadot Hub and its tooling was also an educational exercise: I wanted to establish practices that others could reuse.
 
 <dl class="article-stack"><div><dt>Next.js</dt><dd>The React interface and server routes.</dd></div><div><dt>Turso / SQLite</dt><dd>The allowlist, verification codes and minting state; SQLite was used locally.</dd></div><div><dt>Nodemailer + ProtonMail SMTP</dt><dd>Verification and confirmation emails.</dd></div><div><dt>Pinata</dt><dd>IPFS uploads for images and metadata.</dd></div><div><dt>PAPI</dt><dd>Building and submitting chain transactions.</dd></div><div><dt>Three.js</dt><dd>Drawing the animated artwork.</dd></div></dl>
 
@@ -76,7 +76,7 @@ The database tracked claims against the email allowlist. Polkadot Hub recorded N
 
 ## 4. Keep the collection viewable
 
-After the drop closed, I replaced the minting application with a static site. It serves HTML, JavaScript and assets, with collection records exported at a finalized block. Viewing a piece no longer needs email verification, a database or a transaction signer.
+After the drop closed, the view-only Paseo site replaced the minting application. It serves HTML, JavaScript and assets, with collection and identity records exported at finalized blocks. Viewing a piece no longer needs email verification, a database or a transaction signer.
 
 The gallery loads WebP previews generated from the original PNGs. Opening a piece runs the original HTML and JavaScript renderer with the NFT’s hash.
 
@@ -94,9 +94,11 @@ Build the catalogue by reading the collection’s items and owners, then resolvi
 
 For owner names, query the Identity pallet on Polkadot People. Show the display name, or parent and subidentity name, alongside the account address. Some accounts have no public name. A failed lookup should retain any saved name rather than erase it.
 
-<h3>Where the viewer goes next</h3>
-<p>Vercel is temporary hosting. The Paseo site is a static archive: it shows saved collection, ownership and identity records without live chain lookups.</p>
-<p>When hosting on Polkadot through <code>.dot.li</code> is usable, I plan to move the site there and take the Vercel version down. The Polkadot viewer will read current ownership from Polkadot Hub and public identities from Polkadot People through the host’s chain client. That live viewer is still to be built.</p>
-<p>The site will remain view-only. Reading current chain state does not bring back minting, claims or transaction signing. The original artwork, CIDs and NFT links will stay intact.</p>
+<p>When Polkadot hosting through <code>.dot.li</code> is usable, I plan to move the viewer there and read live ownership and identities through the host’s chain client, while keeping the site view-only.</p>
 
 <details class="article-detail"><summary>Chain reads and unavailable data</summary><p>Read <code>Nfts.Item</code> for item IDs and owners, and the corresponding item metadata for IPFS links. An IPFS gateway provides HTTP access to the JSON. Keep a failed read separate from an empty result: an unavailable chain connection does not mean the collection is empty.</p><p>A hash on its own can open an artwork preview. It does not prove that an NFT was minted or establish who owns it; those answers come from the collection records.</p></details>
+
+<h2>How I’d build it today</h2>
+<p>For a new drop, I’d aim to host the site, artwork and metadata on Bulletin, with renewals in place to keep them available. The application would use the host’s TrUAPI for chain access rather than manage its own RPC connections.</p>
+<p>I’d move eligibility checks and duplicate-claim protection into a smart contract. ZK Email could provide a way to prove eligibility through an email domain without revealing the full address. For a private allowlist, the design would need a proof of membership; encrypting the list alone would not prove that someone belongs to it. The contract would verify the proof and record a claim identifier that prevents the same entitlement being used twice.</p>
+<p>Statement Store could carry optional, short-lived notifications. The contract would hold the durable claim record. This is a proposed design for a new drop. The existing collection remains view-only.</p>

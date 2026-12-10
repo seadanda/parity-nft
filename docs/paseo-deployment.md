@@ -2,11 +2,9 @@
 
 The Paseo archive contains the artwork, viewer and saved collection records. It displays owners and public names from finalized snapshots, so browsing does not require a live connection to Polkadot Hub or Polkadot People.
 
-## Hosting plan
+## Hosting
 
-Vercel is temporary hosting for the web viewer. The Paseo site is a static archive with saved collection and owner records. When hosting on Polkadot through `.dot.li` is usable, the site will move there and the Vercel deployment will be retired.
-
-The planned Polkadot viewer will read current ownership from Polkadot Hub and public identities from Polkadot People through the host’s chain client. It will remain view-only: live reads do not restore minting, claims or transaction signing. The saved catalogue and artwork remain available while chain data loads. This migration has not been implemented; the current Paseo archive does not read live chain state.
+The view-only Paseo site replaces the original Vercel minting application. The existing domain will point to Paseo and the Vercel instance will be removed. The current archive shows saved collection and identity records. A future Polkadot `.dot.li` version can read current ownership and identities through the host’s chain client.
 
 ## Prepare and review
 
@@ -72,10 +70,12 @@ Bulletin upload accounts need storage authorization; DotNS accounts need the per
 
 ## Prepared update, 9 December 2026
 
-The revised archive corrects the viewer instructions and explains the move from temporary Vercel hosting to a future live Polkadot viewer. Both builds and both browser checks pass. Its 48 files total 19,370,104 bytes before the publisher adds its manifest.
+The revised archive corrects the viewer instructions and contains the earlier hosting explanation. Both builds and both browser checks pass. Its 48 files total 19,370,104 bytes before the publisher adds its manifest.
 
 - Storage CID: `bafybeiaurhr22w7ltacmqjgycquyubf4tbtzm7monypwpmzy2ifz724iem`
 - Inner IPFS root: `bafybeieibo5j2rfcelbiyncxrps3mvm4qc6qdiu4s22flrvxopqhi5ef6i`
 - Finalized upload transaction: `0xf92c601fa8f86ce12d6f11743ed8f3ef80d2a7b5f9ed3ff610079c705b58c63d`
 
 All 22 storage blocks were retrieved and checked against their CIDs. The renewal inventory retains the previous deployment and adds the five new blocks. The live name records still point to the earlier archive; updating both pointers requires the owner's wallet signatures.
+
+The article has since been revised to explain the original platform constraints and a proposed modern stack. Rebuild and upload that revision before requesting pointer signatures; the prepared CID above does not include it.
